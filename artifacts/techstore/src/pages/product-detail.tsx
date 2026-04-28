@@ -13,8 +13,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, MessageSquare, Package, ShieldCheck, Truck } from 'lucide-react';
+import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Heart, Share2, Minus, Plus } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Review {
@@ -34,6 +35,8 @@ export default function ProductDetailPage() {
   const [reviewRating, setReviewRating] = useState(5);
   const [reviewComment, setReviewComment] = useState('');
   const [customerName, setCustomerName] = useState('');
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [quantity, setQuantity] = useState(1);
 
   const { data: product, isLoading: productLoading } = useQuery<Product>({
     queryKey: ['product', productId],
@@ -49,7 +52,7 @@ export default function ProductDetailPage() {
 
   const { data: reviews } = useQuery<Review[]>({
     queryKey: ['reviews', productId],
-    queryFn: () => apiFetch(`/reviews?productId=${productId}`),
+    queryFn: () => apiFetch(`/products/${productId}/reviews`),
     enabled: !!productId,
   });
 
@@ -77,8 +80,8 @@ export default function ProductDetailPage() {
   if (!product) {
     return (
       <div className="container mx-auto px-4 py-20 text-center">
-        <h2 className="text-2xl font-bold">Product not found</h2>
-        <Link href="/products" className="text-emerald-500 hover:underline mt-4 inline-block">
+        <h2 className="text-2xl font-bold text-zinc-900">Product not found</h2>
+        <Link href="/products" className="text-emerald-600 hover:underline mt-4 inline-block font-medium">
           Back to Products
         </Link>
       </div>
@@ -86,176 +89,320 @@ export default function ProductDetailPage() {
   }
 
   const specs = product.specs ? JSON.parse(product.specs) : {};
+  const mainImage = selectedImage || product.imageUrl || 'https://via.placeholder.com/600x600';
+  const allImages = [product.imageUrl, ...(product.imageUrls || [])].filter(Boolean) as string[];
+
+  const keySpecs = Object.entries(specs).slice(0, 4);
 
   return (
-    <div className="container mx-auto px-4 py-8">
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 mb-16">
-        {/* Image Gallery */}
-        <div className="space-y-4">
-          <div className="aspect-square bg-zinc-900 rounded-2xl overflow-hidden border border-zinc-800">
-            <img 
-              src={product.imageUrl || 'https://via.placeholder.com/600x600'} 
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="grid grid-cols-4 gap-4">
-            {product.imageUrls.map((url, i) => (
-              <div key={i} className="aspect-square bg-zinc-900 rounded-lg overflow-hidden border border-zinc-800 cursor-pointer hover:border-emerald-500/50 transition-colors">
-                <img src={url} alt={`${product.name} ${i + 1}`} className="w-full h-full object-cover" />
+    <div className="bg-white min-h-screen">
+      <div className="container mx-auto px-4 py-6">
+        {/* Breadcrumb */}
+        <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-8">
+          <Link href="/" className="hover:text-emerald-600">Home</Link>
+          <ChevronRight className="h-3 w-3" />
+          <Link href={`/products?category=${product.categoryName?.toLowerCase()}`} className="hover:text-emerald-600 capitalize">
+            {product.categoryName || 'Products'}
+          </Link>
+          <ChevronRight className="h-3 w-3" />
+          <span className="text-zinc-900 font-medium line-clamp-1">{product.name}</span>
+        </nav>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
+          {/* Left Column: Image Gallery */}
+          <div className="lg:col-span-7">
+            <div className="sticky top-[80px] space-y-4">
+              <div className="aspect-square bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200 flex items-center justify-center p-8">
+                <img 
+                  src={mainImage} 
+                  alt={product.name}
+                  className="max-w-full max-h-full object-contain transition-transform duration-500"
+                />
               </div>
-            ))}
-          </div>
-        </div>
-
-        {/* Product Info */}
-        <div className="flex flex-col">
-          <div className="mb-6">
-            <div className="text-sm font-medium text-emerald-500 uppercase tracking-widest mb-2">
-              {product.brand}
-            </div>
-            <h1 className="text-4xl font-bold mb-4">{product.name}</h1>
-            <div className="flex items-center gap-4 mb-4">
-              <div className="flex items-center gap-2">
-                <StarRating rating={product.averageRating || 0} />
-                <span className="text-sm text-muted-foreground">({product.reviewCount} reviews)</span>
-              </div>
-              <Badge variant={product.stockQty > 0 ? "outline" : "destructive"}>
-                {product.stockQty > 0 ? `${product.stockQty} In Stock` : "Out of Stock"}
-              </Badge>
-            </div>
-            <PriceDisplay 
-              price={product.price} 
-              compareAtPrice={product.compareAtPrice} 
-              className="text-3xl font-bold"
-            />
-          </div>
-
-          <p className="text-zinc-400 mb-8 text-lg leading-relaxed">
-            {product.shortDescription}
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 mb-8">
-            <AddToCartButton 
-              productId={product.id} 
-              size="lg" 
-              className="flex-grow h-14 text-lg font-bold"
-              disabled={product.stockQty <= 0}
-            />
-            <Button variant="outline" size="lg" className="h-14 px-8 border-zinc-800">
-              Add to Wishlist
-            </Button>
-          </div>
-
-          <div className="grid grid-cols-3 gap-4 py-8 border-y border-zinc-800">
-             <div className="flex flex-col items-center text-center gap-2">
-                <Truck className="h-5 w-5 text-emerald-500" />
-                <span className="text-xs font-medium">Fast Delivery</span>
-             </div>
-             <div className="flex flex-col items-center text-center gap-2">
-                <ShieldCheck className="h-5 w-5 text-emerald-500" />
-                <span className="text-xs font-medium">2 Year Warranty</span>
-             </div>
-             <div className="flex flex-col items-center text-center gap-2">
-                <Package className="h-5 w-5 text-emerald-500" />
-                <span className="text-xs font-medium">Secure Packaging</span>
-             </div>
-          </div>
-        </div>
-      </div>
-
-      <Tabs defaultValue="description" className="mb-16">
-        <TabsList className="bg-transparent border-b border-zinc-800 rounded-none w-full justify-start gap-8 h-12 p-0">
-          <TabsTrigger value="description" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 rounded-none h-full px-0">Description</TabsTrigger>
-          <TabsTrigger value="specs" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 rounded-none h-full px-0">Specifications</TabsTrigger>
-          <TabsTrigger value="reviews" className="data-[state=active]:bg-transparent data-[state=active]:border-b-2 data-[state=active]:border-emerald-500 rounded-none h-full px-0">Reviews ({reviews?.length || 0})</TabsTrigger>
-        </TabsList>
-        <TabsContent value="description" className="py-8">
-          <div className="prose prose-invert max-w-none">
-            {product.description}
-          </div>
-        </TabsContent>
-        <TabsContent value="specs" className="py-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
-            {Object.entries(specs).map(([key, value]: [string, any]) => (
-              <div key={key} className="flex justify-between py-3 border-b border-zinc-800">
-                <span className="text-muted-foreground capitalize">{key.replace(/([A-Z])/g, ' $1').trim()}</span>
-                <span className="font-medium">{value}</span>
-              </div>
-            ))}
-          </div>
-        </TabsContent>
-        <TabsContent value="reviews" className="py-8">
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
-            <div className="lg:col-span-2 space-y-8">
-              {reviews?.map((review) => (
-                <div key={review.id} className="pb-8 border-b border-zinc-800">
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-bold">{review.customerName}</span>
-                    <span className="text-xs text-muted-foreground">{new Date(review.createdAt).toLocaleDateString()}</span>
-                  </div>
-                  <StarRating rating={review.rating} size={14} className="mb-3" />
-                  <p className="text-zinc-400">{review.comment}</p>
+              {allImages.length > 1 && (
+                <div className="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                  {allImages.map((url, i) => (
+                    <button 
+                      key={i} 
+                      onClick={() => setSelectedImage(url)}
+                      className={cn(
+                        "flex-shrink-0 w-20 h-20 bg-zinc-50 rounded-lg overflow-hidden border-2 transition-all",
+                        mainImage === url ? "border-emerald-500" : "border-zinc-200 hover:border-zinc-300"
+                      )}
+                    >
+                      <img src={url} alt={`${product.name} ${i + 1}`} className="w-full h-full object-contain p-2" />
+                    </button>
+                  ))}
                 </div>
-              ))}
-              {(!reviews || reviews.length === 0) && (
-                <p className="text-muted-foreground italic">No reviews yet. Be the first to review this product!</p>
               )}
             </div>
+          </div>
 
-            <div className="bg-zinc-900 p-6 rounded-2xl border border-zinc-800 h-fit">
-              <h3 className="text-xl font-bold mb-4">Write a Review</h3>
-              <div className="space-y-4">
-                <div>
-                  <Label>Name</Label>
-                  <Input 
-                    placeholder="Your name" 
-                    value={customerName}
-                    onChange={(e) => setCustomerName(e.target.value)}
-                  />
+          {/* Right Column: Product Info */}
+          <div className="lg:col-span-5 flex flex-col">
+            <div className="mb-6">
+              <div className="text-xs font-bold text-zinc-400 uppercase tracking-widest mb-2">
+                {product.brand}
+              </div>
+              <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-4 leading-tight">{product.name}</h1>
+              <div className="flex items-center gap-4 mb-6">
+                <div className="flex items-center gap-2">
+                  <StarRating rating={product.averageRating || 0} size={16} />
+                  <span className="text-sm font-medium text-zinc-500">
+                    {product.averageRating || 0} ({product.reviewCount} reviews)
+                  </span>
                 </div>
-                <div>
-                  <Label>Rating</Label>
-                  <div className="flex gap-1 mt-1">
-                    {[1, 2, 3, 4, 5].map((s) => (
-                      <button 
-                        key={s} 
-                        onClick={() => setReviewRating(s)}
-                        className="focus:outline-none"
-                      >
-                        <MessageSquare className={cn("h-6 w-6", s <= reviewRating ? "text-amber-500 fill-amber-500" : "text-zinc-700")} />
-                      </button>
+                <Separator orientation="vertical" className="h-4" />
+                <button 
+                  onClick={() => {
+                    const el = document.getElementById('reviews-tab');
+                    el?.scrollIntoView({ behavior: 'smooth' });
+                  }}
+                  className="text-sm font-medium text-emerald-600 hover:underline"
+                >
+                  Write a review
+                </button>
+              </div>
+              
+              <div className="mb-8">
+                <PriceDisplay 
+                  price={product.price} 
+                  compareAtPrice={product.compareAtPrice} 
+                  size="lg"
+                  className="text-3xl"
+                />
+              </div>
+
+              <Separator className="mb-8" />
+
+              {/* Key Specs */}
+              {keySpecs.length > 0 && (
+                <div className="mb-8">
+                  <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-4">Key Specifications</h3>
+                  <div className="flex flex-wrap gap-2">
+                    {keySpecs.map(([key, value]) => (
+                      <div key={key} className="px-3 py-1.5 bg-zinc-100 rounded-lg text-xs font-medium text-zinc-700">
+                        <span className="text-zinc-400 mr-1">{key}:</span>
+                        {String(value)}
+                      </div>
                     ))}
                   </div>
                 </div>
-                <div>
-                  <Label>Comment</Label>
-                  <Textarea 
-                    placeholder="Share your experience" 
-                    className="min-h-[100px]"
-                    value={reviewComment}
-                    onChange={(e) => setReviewComment(e.target.value)}
+              )}
+
+              {/* Actions */}
+              <div className="space-y-4 mb-8">
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center border border-zinc-200 rounded-lg h-14 px-2">
+                    <button 
+                      onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                      className="p-2 text-zinc-500 hover:text-zinc-900 transition-colors"
+                    >
+                      <Minus className="h-4 w-4" />
+                    </button>
+                    <span className="w-12 text-center font-bold text-zinc-900">{quantity}</span>
+                    <button 
+                      onClick={() => setQuantity(quantity + 1)}
+                      className="p-2 text-zinc-500 hover:text-zinc-900 transition-colors"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <AddToCartButton 
+                    productId={product.id} 
+                    size="lg" 
+                    className="flex-grow h-14 text-lg font-bold bg-emerald-600 hover:bg-emerald-700"
+                    disabled={product.stockQty <= 0}
+                    label={product.stockQty <= 0 ? "Sold Out" : "Add to Cart"}
                   />
                 </div>
-                <Button 
-                  className="w-full bg-emerald-600 hover:bg-emerald-700"
-                  onClick={() => submitReview.mutate({ productId: product.id, customerName, rating: reviewRating, comment: reviewComment })}
-                  disabled={submitReview.isPending || !customerName || !reviewComment}
-                >
-                  {submitReview.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : "Submit Review"}
-                </Button>
+                <div className="flex gap-3">
+                  <Button variant="outline" className="flex-1 h-12 border-zinc-200 hover:bg-zinc-50 font-semibold">
+                    <Heart className="h-4 w-4 mr-2" />
+                    Add to Wishlist
+                  </Button>
+                  <Button variant="outline" className="h-12 border-zinc-200 hover:bg-zinc-50 px-4">
+                    <Share2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Trust Row */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-y border-zinc-100 mb-8">
+                 <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
+                      <Truck className="h-5 w-5 text-emerald-600" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-zinc-900">Free Delivery</span>
+                      <span className="text-[10px] text-zinc-500">On all orders</span>
+                    </div>
+                 </div>
+                 <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
+                      <ShieldCheck className="h-5 w-5 text-emerald-600" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-zinc-900">2 Year Warranty</span>
+                      <span className="text-[10px] text-zinc-500">Official support</span>
+                    </div>
+                 </div>
+                 <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
+                      <Package className="h-5 w-5 text-emerald-600" />
+                    </div>
+                    <div className="flex flex-col">
+                      <span className="text-xs font-bold text-zinc-900">30-Day Returns</span>
+                      <span className="text-[10px] text-zinc-500">Easy exchange</span>
+                    </div>
+                 </div>
               </div>
             </div>
           </div>
-        </TabsContent>
-      </Tabs>
+        </div>
 
-      {relatedProducts && relatedProducts.length > 0 && (
-        <section className="py-12 border-t border-zinc-800">
-          <h2 className="text-2xl font-bold mb-8">Related Products</h2>
-          <ProductGrid products={relatedProducts} />
-        </section>
-      )}
+        {/* Product Tabs */}
+        <div id="reviews-tab" className="mb-20 scroll-mt-24">
+          <Tabs defaultValue="description" className="w-full">
+            <TabsList className="w-full justify-start bg-transparent border-b border-zinc-200 rounded-none h-auto p-0 mb-8 overflow-x-auto overflow-y-hidden whitespace-nowrap scrollbar-hide">
+              <TabsTrigger 
+                value="description" 
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent px-8 py-4 text-sm font-bold uppercase tracking-wider text-zinc-500 data-[state=active]:text-zinc-900"
+              >
+                Description
+              </TabsTrigger>
+              <TabsTrigger 
+                value="specs" 
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent px-8 py-4 text-sm font-bold uppercase tracking-wider text-zinc-500 data-[state=active]:text-zinc-900"
+              >
+                Specifications
+              </TabsTrigger>
+              <TabsTrigger 
+                value="reviews" 
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent px-8 py-4 text-sm font-bold uppercase tracking-wider text-zinc-500 data-[state=active]:text-zinc-900"
+              >
+                Reviews ({reviews?.length || 0})
+              </TabsTrigger>
+            </TabsList>
+            <TabsContent value="description" className="mt-0 focus-visible:outline-none">
+              <div className="max-w-4xl prose prose-zinc prose-sm md:prose-base">
+                <p className="text-zinc-600 leading-relaxed whitespace-pre-wrap">
+                  {product.description}
+                </p>
+              </div>
+            </TabsContent>
+            <TabsContent value="specs" className="mt-0 focus-visible:outline-none">
+              <div className="max-w-4xl bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200">
+                <table className="w-full text-sm text-left">
+                  <tbody>
+                    {Object.entries(specs).map(([key, value]: [string, any], i) => (
+                      <tr key={key} className={cn(i !== 0 && "border-t border-zinc-200")}>
+                        <th className="px-6 py-4 font-bold text-zinc-400 uppercase tracking-wider bg-zinc-100/50 w-1/3 text-[10px]">
+                          {key.replace(/([A-Z])/g, ' $1').trim()}
+                        </th>
+                        <td className="px-6 py-4 text-zinc-900 font-medium">
+                          {String(value)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </TabsContent>
+            <TabsContent value="reviews" className="mt-0 focus-visible:outline-none">
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+                <div className="lg:col-span-8 space-y-8">
+                  {reviews?.map((review) => (
+                    <div key={review.id} className="pb-8 border-b border-zinc-100 last:border-0">
+                      <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-full bg-zinc-100 flex items-center justify-center font-bold text-zinc-400">
+                            {review.customerName.charAt(0)}
+                          </div>
+                          <div>
+                            <div className="font-bold text-zinc-900">{review.customerName}</div>
+                            <div className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
+                              {new Date(review.createdAt).toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}
+                            </div>
+                          </div>
+                        </div>
+                        <StarRating rating={review.rating} size={14} />
+                      </div>
+                      <p className="text-zinc-600 text-sm leading-relaxed">{review.comment}</p>
+                    </div>
+                  ))}
+                  {(!reviews || reviews.length === 0) && (
+                    <div className="py-12 text-center bg-zinc-50 rounded-2xl border border-dashed border-zinc-200">
+                      <MessageSquare className="h-8 w-8 text-zinc-300 mx-auto mb-3" />
+                      <p className="text-zinc-500 font-medium">No reviews yet. Be the first to review this product!</p>
+                    </div>
+                  )}
+                </div>
+
+                <div className="lg:col-span-4">
+                  <div className="bg-zinc-50 p-8 rounded-2xl border border-zinc-200 sticky top-[100px]">
+                    <h3 className="text-xl font-bold text-zinc-900 mb-6">Write a Review</h3>
+                    <div className="space-y-6">
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-zinc-400">Your Name</Label>
+                        <Input 
+                          placeholder="Enter your name" 
+                          value={customerName}
+                          onChange={(e) => setCustomerName(e.target.value)}
+                          className="bg-white border-zinc-200 h-11"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-zinc-400">Rating</Label>
+                        <div className="flex gap-2 p-3 bg-white border border-zinc-200 rounded-lg">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <button 
+                              key={s} 
+                              onClick={() => setReviewRating(s)}
+                              className="focus:outline-none transition-transform active:scale-90"
+                            >
+                              <MessageSquare className={cn("h-6 w-6", s <= reviewRating ? "text-emerald-500 fill-emerald-500" : "text-zinc-200")} />
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        <Label className="text-xs font-bold uppercase tracking-wider text-zinc-400">Comment</Label>
+                        <Textarea 
+                          placeholder="Share your experience with this product" 
+                          className="min-h-[120px] bg-white border-zinc-200 resize-none"
+                          value={reviewComment}
+                          onChange={(e) => setReviewComment(e.target.value)}
+                        />
+                      </div>
+                      <Button 
+                        className="w-full bg-emerald-600 hover:bg-emerald-700 h-12 text-lg font-bold"
+                        onClick={() => submitReview.mutate({ productId: product.id, customerName, rating: reviewRating, comment: reviewComment })}
+                        disabled={submitReview.isPending || !customerName || !reviewComment}
+                      >
+                        {submitReview.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : "Submit Review"}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
+        </div>
+
+        {/* Related Products */}
+        {relatedProducts && relatedProducts.length > 0 && (
+          <section className="py-20 border-t border-zinc-100">
+            <div className="flex items-center justify-between mb-10">
+              <h2 className="text-2xl font-bold text-zinc-900">Related Products</h2>
+              <Link href="/products" className="text-sm font-bold text-emerald-600 hover:underline">
+                View all
+              </Link>
+            </div>
+            <ProductGrid products={relatedProducts.slice(0, 4)} />
+          </section>
+        )}
+      </div>
     </div>
   );
 }

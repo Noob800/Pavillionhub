@@ -36,7 +36,7 @@ export default function AdminAnalyticsPage() {
 
   const { data: revenueData, isLoading: revenueLoading } = useQuery({
     queryKey: ["admin", "analytics", "revenue", period],
-    queryFn: () => apiFetch<any[]>(`/analytics/sales?period=${period}`),
+    queryFn: () => apiFetch<any[]>(`/analytics/revenue?period=${period}`),
   });
 
   const { data: topProducts, isLoading: productsLoading } = useQuery({

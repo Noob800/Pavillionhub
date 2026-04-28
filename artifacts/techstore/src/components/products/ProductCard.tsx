@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'wouter';
-import { Card, CardContent, CardFooter } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { StarRating } from '@/components/common/StarRating';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
@@ -42,73 +41,83 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
   const hasSale = product.compareAtPrice && product.compareAtPrice > product.price;
 
   return (
-    <Card className={cn("group overflow-hidden bg-card border-card-border hover:border-accent/50 transition-all flex flex-col h-full", className)}>
+    <div className={cn(
+      "group relative flex flex-col h-full bg-white border border-zinc-200 rounded-xl overflow-hidden transition-all hover:shadow-lg hover:border-zinc-300",
+      className
+    )}>
+      {/* Image Area */}
       <Link href={`/products/${product.id}`}>
-        <div className="relative aspect-square overflow-hidden bg-muted cursor-pointer">
+        <div className={cn(
+          "relative aspect-[4/3] bg-zinc-100 overflow-hidden p-4 flex items-center justify-center cursor-pointer",
+          isOutOfStock && "grayscale"
+        )}>
           <img
             src={product.imageUrl || 'https://via.placeholder.com/400x400?text=No+Image'}
             alt={product.name}
-            className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-110"
+            className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-105"
           />
+          
+          {/* Badges */}
           <div className="absolute top-2 left-2 flex flex-col gap-1">
-            {product.isNew && (
-              <Badge className="bg-blue-600 hover:bg-blue-600 border-none text-[10px] font-bold">
-                NEW
-              </Badge>
-            )}
             {hasSale && (
-              <Badge className="bg-emerald-600 hover:bg-emerald-600 border-none text-[10px] font-bold">
+              <Badge className="bg-red-500 hover:bg-red-500 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto">
                 SALE
               </Badge>
             )}
-            {product.isFeatured && (
-              <Badge className="bg-amber-500 hover:bg-amber-500 border-none text-[10px] font-bold text-black">
-                FEATURED
+          </div>
+          <div className="absolute top-2 right-2 flex flex-col gap-1">
+            {product.isNew && (
+              <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto">
+                NEW
               </Badge>
             )}
           </div>
-          {!isOutOfStock && product.stockQty <= 5 && (
-            <Badge variant="outline" className="absolute bottom-2 right-2 bg-background/80 backdrop-blur-sm text-amber-500 border-amber-500/20 text-[10px] font-bold">
-              LOW STOCK
-            </Badge>
-          )}
+
+          {/* Out of Stock Overlay */}
           {isOutOfStock && (
-            <div className="absolute inset-0 bg-background/60 backdrop-blur-[2px] flex items-center justify-center">
-              <Badge variant="destructive" className="font-bold">
-                OUT OF STOCK
-              </Badge>
+            <div className="absolute inset-0 bg-white/60 backdrop-blur-[1px] flex items-center justify-center">
+              <span className="text-zinc-900 font-bold text-sm tracking-wider uppercase">Sold Out</span>
+            </div>
+          )}
+
+          {/* Quick Add to Cart Button Overlay */}
+          {!isOutOfStock && (
+            <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-10">
+              <AddToCartButton
+                productId={product.id}
+                className="w-full rounded-none bg-white/90 backdrop-blur-md text-emerald-600 hover:bg-white hover:text-emerald-700 border-t border-zinc-200 font-bold py-3 text-xs"
+                variant="ghost"
+                label="Add to Cart"
+              />
             </div>
           )}
         </div>
       </Link>
 
-      <CardContent className="p-4 flex-grow flex flex-col gap-1">
-        <div className="text-xs text-muted-foreground uppercase tracking-wider font-medium">
+      {/* Content Area */}
+      <div className="p-4 pb-5 flex flex-col flex-grow">
+        <div className="text-xs text-zinc-400 uppercase tracking-wider font-medium mb-1">
           {product.brand}
         </div>
+        
         <Link href={`/products/${product.id}`}>
-          <h3 className="font-semibold text-lg line-clamp-1 group-hover:text-accent transition-colors cursor-pointer">
+          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 mb-2 group-hover:text-emerald-600 transition-colors cursor-pointer min-h-[40px]">
             {product.name}
           </h3>
         </Link>
-        <div className="flex items-center gap-2 mt-auto">
-          <StarRating rating={product.averageRating || 0} size={14} />
-          <span className="text-xs text-muted-foreground">({product.reviewCount})</span>
-        </div>
-        <PriceDisplay
-          price={product.price}
-          compareAtPrice={product.compareAtPrice}
-          className="mt-2"
-        />
-      </CardContent>
 
-      <CardFooter className="p-4 pt-0">
-        <AddToCartButton
-          productId={product.id}
-          className="w-full"
-          disabled={isOutOfStock}
-        />
-      </CardFooter>
-    </Card>
+        <div className="flex items-center gap-1.5 mb-3">
+          <StarRating rating={product.averageRating || 0} size={12} />
+          <span className="text-[10px] text-zinc-400 font-medium">({product.reviewCount})</span>
+        </div>
+
+        <div className="mt-auto">
+          <PriceDisplay
+            price={product.price}
+            compareAtPrice={product.compareAtPrice}
+          />
+        </div>
+      </div>
+    </div>
   );
 };

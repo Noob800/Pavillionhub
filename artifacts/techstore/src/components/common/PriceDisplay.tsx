@@ -34,17 +34,17 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className={cn("font-semibold", sizeClasses[size])}>
+      <span className={cn("font-bold text-zinc-900", sizeClasses[size])}>
         {formatPrice(price)}
       </span>
       {compareAtPrice && compareAtPrice > price && (
         <>
-          <span className="text-muted-foreground line-through text-sm">
+          <span className="text-zinc-400 line-through text-sm">
             {formatPrice(compareAtPrice)}
           </span>
-          <Badge variant="secondary" className="bg-emerald-500/10 text-emerald-500 border-none px-1.5 py-0 text-[10px] font-bold">
-            {discount}% OFF
-          </Badge>
+          <span className="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight">
+            -{discount}%
+          </span>
         </>
       )}
     </div>

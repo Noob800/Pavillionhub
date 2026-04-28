@@ -1,20 +1,52 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Search, Menu, Moon, Sun } from "lucide-react";
-import { useState } from "react";
+import { ShoppingCart, Search, Menu, Moon, Sun, X } from "lucide-react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCartCount } from "@/lib/cart-store";
 import { useTheme } from "next-themes";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+  SheetTitle,
+} from "@/components/ui/sheet";
+
+function AnnouncementBar() {
+  const [isVisible, setIsVisible] = useState(false);
+
+  useEffect(() => {
+    const dismissed = sessionStorage.getItem("announcement-dismissed");
+    if (!dismissed) {
+      setIsVisible(true);
+    }
+  }, []);
+
+  const dismiss = () => {
+    sessionStorage.setItem("announcement-dismissed", "true");
+    setIsVisible(false);
+  };
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="bg-emerald-600 text-white text-sm py-2 px-4 relative text-center font-medium">
+      <span>Free Shipping on All Orders Over $999 — Shop Now →</span>
+      <button 
+        onClick={dismiss}
+        className="absolute right-4 top-1/2 -translate-y-1/2 hover:opacity-80 transition-opacity"
+        aria-label="Dismiss"
+      >
+        <X className="h-4 w-4" />
+      </button>
+    </div>
+  );
+}
 
 export function Navbar() {
   const [location, setLocation] = useLocation();
   const [searchQuery, setSearchQuery] = useState("");
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
   const cartCount = useCartCount();
   const { setTheme, theme } = useTheme();
 
@@ -22,38 +54,67 @@ export function Navbar() {
     e.preventDefault();
     if (searchQuery.trim()) {
       setLocation(`/products?q=${encodeURIComponent(searchQuery.trim())}`);
+      setIsSearchOpen(false);
     }
   };
 
-  return (
-    <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-      <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="text-2xl font-bold tracking-tight">TECH<span className="text-secondary">STORE</span></span>
-          </Link>
-          
-          <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
-            <Link href="/" className={location === "/" ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}>Home</Link>
-            <Link href="/products" className={location === "/products" ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}>Products</Link>
-            <Link href="/deals" className={location === "/deals" ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}>Deals</Link>
-            <Link href="/about" className={location === "/about" ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}>About</Link>
-          </nav>
-        </div>
+  const navLinks = [
+    { name: "Laptops", href: "/products?category=laptops" },
+    { name: "Desktops", href: "/products?category=desktops" },
+    { name: "Accessories", href: "/products?category=accessories" },
+    { name: "Deals", href: "/deals" },
+  ];
 
-        <div className="flex flex-1 items-center justify-end gap-4">
-          <form onSubmit={handleSearch} className="hidden lg:flex relative w-full max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              type="search"
-              placeholder="Search products..."
-              className="pl-9 h-10 w-full"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </form>
+  return (
+    <>
+      <AnnouncementBar />
+      <header className="sticky top-0 z-50 w-full border-b bg-white border-zinc-200 h-14">
+        <div className="container flex h-full items-center justify-between">
+          <div className="flex items-center gap-8">
+            <Link href="/" className="flex items-center space-x-2">
+              <span className="text-xl font-bold tracking-tight text-black">
+                TECH<span className="text-emerald-600 font-black">STORE</span>
+              </span>
+            </Link>
+            
+            <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+              {navLinks.map((link) => (
+                <Link 
+                  key={link.name}
+                  href={link.href} 
+                  className={location === link.href ? "text-foreground" : "text-muted-foreground hover:text-foreground transition-colors"}
+                >
+                  {link.name}
+                </Link>
+              ))}
+            </nav>
+          </div>
 
           <div className="flex items-center gap-2">
+            {isSearchOpen ? (
+              <form onSubmit={handleSearch} className="flex relative w-full max-w-[200px] md:max-w-sm animate-in fade-in slide-in-from-right-2">
+                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Input
+                  autoFocus
+                  type="search"
+                  placeholder="Search..."
+                  className="pl-9 h-9 w-full"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  onBlur={() => !searchQuery && setIsSearchOpen(false)}
+                />
+              </form>
+            ) : (
+              <Button
+                variant="ghost"
+                size="icon"
+                onClick={() => setIsSearchOpen(true)}
+              >
+                <Search className="h-5 w-5" />
+                <span className="sr-only">Search</span>
+              </Button>
+            )}
+
             <Button
               variant="ghost"
               size="icon"
@@ -68,7 +129,7 @@ export function Navbar() {
               <Button variant="ghost" size="icon" className="relative">
                 <ShoppingCart className="h-5 w-5" />
                 {cartCount > 0 && (
-                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-secondary text-[10px] font-bold text-white">
+                  <span className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-[10px] font-bold text-white">
                     {cartCount}
                   </span>
                 )}
@@ -76,23 +137,45 @@ export function Navbar() {
               </Button>
             </Link>
 
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
+            <Sheet>
+              <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="md:hidden">
                   <Menu className="h-5 w-5" />
                   <span className="sr-only">Menu</span>
                 </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-[200px]">
-                <DropdownMenuItem onClick={() => setLocation("/")}>Home</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLocation("/products")}>Products</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLocation("/deals")}>Deals</DropdownMenuItem>
-                <DropdownMenuItem onClick={() => setLocation("/about")}>About</DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+              </SheetTrigger>
+              <SheetContent side="right" className="w-[300px] sm:w-[400px]">
+                <SheetTitle className="text-left mb-4">Menu</SheetTitle>
+                <div className="flex flex-col gap-4 mt-8">
+                  <form onSubmit={handleSearch} className="relative w-full">
+                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      type="search"
+                      placeholder="Search products..."
+                      className="pl-9 h-10 w-full"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                    />
+                  </form>
+                  <nav className="flex flex-col gap-4 text-lg font-medium">
+                    <Link href="/" onClick={() => setLocation("/")} className="hover:text-emerald-600">Home</Link>
+                    {navLinks.map((link) => (
+                      <Link 
+                        key={link.name} 
+                        href={link.href}
+                        onClick={() => setLocation(link.href)}
+                        className="hover:text-emerald-600"
+                      >
+                        {link.name}
+                      </Link>
+                    ))}
+                  </nav>
+                </div>
+              </SheetContent>
+            </Sheet>
           </div>
         </div>
-      </div>
-    </header>
+      </header>
+    </>
   );
 }

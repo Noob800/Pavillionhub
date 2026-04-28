@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
-import { Sparkles, ArrowRight, Loader2 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
+import { Sparkles, Bot, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { apiFetch } from '@/lib/api';
 import { toast } from '@/hooks/use-toast';
-import { Link } from 'wouter';
+import { ProductCard } from '@/components/products/ProductCard';
 
 export const AIRecommendWidget: React.FC = () => {
   const [input, setInput] = useState('');
@@ -39,57 +38,61 @@ export const AIRecommendWidget: React.FC = () => {
   };
 
   return (
-    <section className="py-12 bg-accent/5 rounded-3xl overflow-hidden my-12 border border-accent/10">
+    <section className="py-20 bg-zinc-950 text-white overflow-hidden">
       <div className="container mx-auto px-4">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center justify-center p-2 bg-emerald-500/10 rounded-full mb-4">
-            <Sparkles className="h-5 w-5 text-emerald-500" />
+        <div className="max-w-4xl mx-auto text-center">
+          <div className="inline-flex items-center justify-center p-3 bg-emerald-500/10 rounded-full mb-6">
+            <Bot className="h-8 w-8 text-emerald-500" />
           </div>
-          <h2 className="text-3xl font-bold mb-4">What are you looking for today?</h2>
-          <p className="text-muted-foreground mb-8">
-            Tell our AI what you need, and we'll find the perfect match from our curated collection.
+          <h2 className="text-3xl md:text-4xl font-bold mb-4">AI Shopping Assistant</h2>
+          <p className="text-zinc-400 mb-10 max-w-2xl mx-auto">
+            Describe what you need in plain English, and our AI will find the perfect tech for your specific needs and budget.
           </p>
 
-          <form onSubmit={handleRecommend} className="relative max-w-xl mx-auto mb-8">
-            <Input
-              placeholder="e.g. 'I need a high-performance laptop for video editing under $2000'"
-              className="pr-32 py-6 rounded-full border-accent/20 focus:ring-emerald-500/20"
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              disabled={isLoading}
-            />
-            <Button 
-              type="submit" 
-              className="absolute right-1.5 top-1.5 bottom-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 px-6"
-              disabled={!input.trim() || isLoading}
-            >
-              {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : "Ask AI"}
-            </Button>
+          <form onSubmit={handleRecommend} className="relative max-w-2xl mx-auto mb-16">
+            <div className="relative group">
+              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-blue-600 rounded-full blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
+              <div className="relative flex items-center">
+                <Input
+                  placeholder="Describe what you need (e.g. 'I need a laptop for video editing under $2000')"
+                  className="pl-6 pr-44 py-7 rounded-full bg-zinc-900 border-zinc-800 text-white placeholder:text-zinc-500 focus:ring-emerald-500/20"
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  disabled={isLoading}
+                />
+                <Button 
+                  type="submit" 
+                  className="absolute right-1.5 top-1.5 bottom-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 px-8 text-sm font-bold"
+                  disabled={!input.trim() || isLoading}
+                >
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                      Searching...
+                    </>
+                  ) : (
+                    <>
+                      <Sparkles className="mr-2 h-4 w-4" />
+                      Get Recommendations
+                    </>
+                  )}
+                </Button>
+              </div>
+            </div>
           </form>
 
           {recommendations && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-              {recommendations.map((product) => (
-                <Card key={product.id} className="bg-card border-accent/10 hover:border-accent/30 transition-all text-left overflow-hidden group">
-                  <Link href={`/products/${product.id}`}>
-                    <CardContent className="p-0 flex items-center cursor-pointer">
-                      <div className="w-24 h-24 shrink-0 bg-muted overflow-hidden">
-                        <img src={product.imageUrl || 'https://via.placeholder.com/100x100'} alt={product.name} className="w-full h-full object-cover group-hover:scale-110 transition-transform" />
-                      </div>
-                      <div className="p-4 flex-grow min-w-0">
-                        <h4 className="font-semibold text-sm line-clamp-1 group-hover:text-emerald-500 transition-colors">{product.name}</h4>
-                        <p className="text-xs text-muted-foreground line-clamp-1 mb-1">{product.shortDescription}</p>
-                        <div className="flex items-center justify-between">
-                           <span className="text-emerald-500 font-bold">${product.price}</span>
-                           <ArrowRight className="h-3 w-3 text-muted-foreground group-hover:translate-x-1 transition-transform" />
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Link>
-                </Card>
-              ))}
-              {recommendations.length === 0 && (
-                <p className="col-span-full text-muted-foreground italic">No specific products found. Try broading your search.</p>
+            <div className="animate-in fade-in slide-in-from-bottom-8 duration-700">
+              {recommendations.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 text-left">
+                  {recommendations.slice(0, 4).map((product) => (
+                    <ProductCard key={product.id} product={product} />
+                  ))}
+                </div>
+              ) : (
+                <div className="p-8 rounded-2xl bg-zinc-900/50 border border-zinc-800">
+                  <p className="text-zinc-400 italic">No specific products found. Try broading your search description.</p>
+                </div>
               )}
             </div>
           )}

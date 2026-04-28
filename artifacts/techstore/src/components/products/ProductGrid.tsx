@@ -41,7 +41,7 @@ export const ProductGrid: React.FC<ProductGridProps> = ({
   // we'll use a more standard responsive grid if these classes aren't in index.css
   return (
     <div className={cn(
-      "grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6",
+      "grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5",
       className
     )}>
       {products.map((product) => (
