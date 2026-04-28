@@ -1,22 +1,49 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: TechStore — Premium Tech Ecommerce API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: products
+    description: Product catalog
+  - name: categories
+    description: Product categories
+  - name: orders
+    description: Order management
+  - name: customers
+    description: Customer management
+  - name: cart
+    description: Shopping cart
+  - name: quotations
+    description: Sales quotations
+  - name: inventory
+    description: Inventory management
+  - name: promotions
+    description: Promotions and discounts
+  - name: analytics
+    description: Analytics and reporting
+  - name: ai
+    description: AI assistant
+  - name: pos
+    description: Point of sale
+  - name: reviews
+    description: Product reviews
+  - name: comparisons
+    description: Product comparison
+  - name: search
+    description: Search and discovery
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +51,1096 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # === PRODUCTS ===
+  /products:
+    get:
+      operationId: listProducts
+      tags: [products]
+      summary: List products with filters
+      parameters:
+        - in: query
+          name: category
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: brand
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: minPrice
+          schema:
+            type: ["number", "null"]
+        - in: query
+          name: maxPrice
+          schema:
+            type: ["number", "null"]
+        - in: query
+          name: inStock
+          schema:
+            type: ["boolean", "null"]
+        - in: query
+          name: featured
+          schema:
+            type: ["boolean", "null"]
+        - in: query
+          name: sortBy
+          schema:
+            type: ["string", "null"]
+            enum: [price_asc, price_desc, newest, popular, rating, null]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: List of products
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductListResponse"
+    post:
+      operationId: createProduct
+      tags: [products]
+      summary: Create a new product
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateProductBody"
+      responses:
+        "201":
+          description: Created product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+
+  /products/featured:
+    get:
+      operationId: getFeaturedProducts
+      tags: [products]
+      summary: Get featured / hero products
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Featured products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/new-arrivals:
+    get:
+      operationId: getNewArrivals
+      tags: [products]
+      summary: Get newest products
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: New arrival products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/bestsellers:
+    get:
+      operationId: getBestsellers
+      tags: [products]
+      summary: Get bestselling products
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: categoryId
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Bestselling products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}:
+    get:
+      operationId: getProduct
+      tags: [products]
+      summary: Get a single product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Product detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+        "404":
+          description: Not found
+    patch:
+      operationId: updateProduct
+      tags: [products]
+      summary: Update a product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProductBody"
+      responses:
+        "200":
+          description: Updated product
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Product"
+    delete:
+      operationId: deleteProduct
+      tags: [products]
+      summary: Delete a product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+
+  /products/{id}/related:
+    get:
+      operationId: getRelatedProducts
+      tags: [products]
+      summary: Get related / recommended products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Related products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  /products/{id}/bundle-suggestions:
+    get:
+      operationId: getProductBundleSuggestions
+      tags: [products]
+      summary: Get bundle accessory suggestions for a product
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bundle suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # === CATEGORIES ===
+  /categories:
+    get:
+      operationId: listCategories
+      tags: [categories]
+      summary: List all categories
+      responses:
+        "200":
+          description: Categories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+    post:
+      operationId: createCategory
+      tags: [categories]
+      summary: Create a category
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryBody"
+      responses:
+        "201":
+          description: Created category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Get category with products
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Category detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+    patch:
+      operationId: updateCategory
+      tags: [categories]
+      summary: Update a category
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCategoryBody"
+      responses:
+        "200":
+          description: Updated category
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Category"
+
+  # === SEARCH ===
+  /search:
+    get:
+      operationId: searchProducts
+      tags: [search]
+      summary: Full-text product search
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: categoryId
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Search results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SearchResponse"
+
+  /search/suggestions:
+    get:
+      operationId: getSearchSuggestions
+      tags: [search]
+      summary: Autocomplete suggestions
+      parameters:
+        - in: query
+          name: q
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Suggestions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: string
+
+  # === COMPARISONS ===
+  /compare:
+    post:
+      operationId: compareProducts
+      tags: [comparisons]
+      summary: Compare multiple products side by side
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CompareProductsBody"
+      responses:
+        "200":
+          description: Comparison data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Product"
+
+  # === CART ===
+  /cart/{sessionId}:
+    get:
+      operationId: getCart
+      tags: [cart]
+      summary: Get cart by session
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/{sessionId}/items:
+    post:
+      operationId: addToCart
+      tags: [cart]
+      summary: Add item to cart
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddToCartBody"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  /cart/{sessionId}/items/{itemId}:
+    patch:
+      operationId: updateCartItem
+      tags: [cart]
+      summary: Update cart item quantity
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCartItemBody"
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+    delete:
+      operationId: removeCartItem
+      tags: [cart]
+      summary: Remove item from cart
+      parameters:
+        - in: path
+          name: sessionId
+          required: true
+          schema:
+            type: string
+        - in: path
+          name: itemId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Updated cart
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Cart"
+
+  # === ORDERS ===
+  /orders:
+    get:
+      operationId: listOrders
+      tags: [orders]
+      summary: List all orders (admin)
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Orders list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OrderListResponse"
+    post:
+      operationId: createOrder
+      tags: [orders]
+      summary: Create an order
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOrderBody"
+      responses:
+        "201":
+          description: Created order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  /orders/{id}:
+    get:
+      operationId: getOrder
+      tags: [orders]
+      summary: Get order detail
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+    patch:
+      operationId: updateOrderStatus
+      tags: [orders]
+      summary: Update order status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOrderStatusBody"
+      responses:
+        "200":
+          description: Updated order
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Order"
+
+  # === CUSTOMERS ===
+  /customers:
+    get:
+      operationId: listCustomers
+      tags: [customers]
+      summary: List all customers
+      parameters:
+        - in: query
+          name: search
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Customers list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CustomerListResponse"
+    post:
+      operationId: createCustomer
+      tags: [customers]
+      summary: Create customer profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateCustomerBody"
+      responses:
+        "201":
+          description: Created customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  /customers/{id}:
+    get:
+      operationId: getCustomer
+      tags: [customers]
+      summary: Get customer profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+    patch:
+      operationId: updateCustomer
+      tags: [customers]
+      summary: Update customer
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateCustomerBody"
+      responses:
+        "200":
+          description: Updated customer
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Customer"
+
+  # === QUOTATIONS ===
+  /quotations:
+    get:
+      operationId: listQuotations
+      tags: [quotations]
+      summary: List quotations
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: Quotations list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuotationListResponse"
+    post:
+      operationId: createQuotation
+      tags: [quotations]
+      summary: Create a quotation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateQuotationBody"
+      responses:
+        "201":
+          description: Created quotation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+
+  /quotations/{id}:
+    get:
+      operationId: getQuotation
+      tags: [quotations]
+      summary: Get a quotation
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Quotation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+    patch:
+      operationId: updateQuotation
+      tags: [quotations]
+      summary: Update quotation status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateQuotationBody"
+      responses:
+        "200":
+          description: Updated quotation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+
+  # === INVENTORY ===
+  /inventory:
+    get:
+      operationId: listInventory
+      tags: [inventory]
+      summary: List all inventory records
+      responses:
+        "200":
+          description: Inventory
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/InventoryRecord"
+
+  /inventory/{productId}:
+    get:
+      operationId: getInventoryItem
+      tags: [inventory]
+      summary: Get inventory for a product
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Inventory record
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryRecord"
+    patch:
+      operationId: updateInventory
+      tags: [inventory]
+      summary: Update inventory stock
+      parameters:
+        - in: path
+          name: productId
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInventoryBody"
+      responses:
+        "200":
+          description: Updated inventory
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InventoryRecord"
+
+  # === PROMOTIONS ===
+  /promotions:
+    get:
+      operationId: listPromotions
+      tags: [promotions]
+      summary: List active promotions
+      responses:
+        "200":
+          description: Promotions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Promotion"
+    post:
+      operationId: createPromotion
+      tags: [promotions]
+      summary: Create a promotion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePromotionBody"
+      responses:
+        "201":
+          description: Created promotion
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Promotion"
+
+  /promotions/validate:
+    post:
+      operationId: validateCoupon
+      tags: [promotions]
+      summary: Validate a coupon code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ValidateCouponBody"
+      responses:
+        "200":
+          description: Validation result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CouponValidationResult"
+
+  # === REVIEWS ===
+  /products/{id}/reviews:
+    get:
+      operationId: getProductReviews
+      tags: [reviews]
+      summary: Get product reviews
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: createProductReview
+      tags: [reviews]
+      summary: Submit a review
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateReviewBody"
+      responses:
+        "201":
+          description: Review created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+
+  # === ANALYTICS ===
+  /analytics/dashboard:
+    get:
+      operationId: getDashboardAnalytics
+      tags: [analytics]
+      summary: Get dashboard KPI summary
+      responses:
+        "200":
+          description: Dashboard analytics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardAnalytics"
+
+  /analytics/revenue:
+    get:
+      operationId: getRevenueAnalytics
+      tags: [analytics]
+      summary: Get revenue over time
+      parameters:
+        - in: query
+          name: period
+          schema:
+            type: ["string", "null"]
+            enum: [7d, 30d, 90d, 1y, null]
+      responses:
+        "200":
+          description: Revenue data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RevenueDataPoint"
+
+  /analytics/top-products:
+    get:
+      operationId: getTopProducts
+      tags: [analytics]
+      summary: Get top performing products by sales
+      parameters:
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: period
+          schema:
+            type: ["string", "null"]
+            enum: [7d, 30d, 90d, null]
+      responses:
+        "200":
+          description: Top products
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TopProductStat"
+
+  /analytics/category-breakdown:
+    get:
+      operationId: getCategoryBreakdown
+      tags: [analytics]
+      summary: Get sales by category
+      responses:
+        "200":
+          description: Category breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/CategoryStat"
+
+  # === POS ===
+  /pos/sale:
+    post:
+      operationId: createPosSale
+      tags: [pos]
+      summary: Process a POS sale
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePosSaleBody"
+      responses:
+        "201":
+          description: POS sale created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PosSale"
+
+  /pos/sales:
+    get:
+      operationId: listPosSales
+      tags: [pos]
+      summary: List POS sales
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: ["string", "null"]
+        - in: query
+          name: page
+          schema:
+            type: ["integer", "null"]
+        - in: query
+          name: limit
+          schema:
+            type: ["integer", "null"]
+      responses:
+        "200":
+          description: POS sales
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PosSaleListResponse"
+
+  /pos/summary:
+    get:
+      operationId: getPosSummary
+      tags: [pos]
+      summary: POS daily summary
+      parameters:
+        - in: query
+          name: date
+          schema:
+            type: ["string", "null"]
+      responses:
+        "200":
+          description: POS summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PosSummary"
+
+  # === AI ASSISTANT ===
+  /ai/chat:
+    post:
+      operationId: aiChat
+      tags: [ai]
+      summary: AI sales assistant chat
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiChatBody"
+      responses:
+        "200":
+          description: AI response
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiChatResponse"
+
+  /ai/recommend:
+    post:
+      operationId: getAiRecommendations
+      tags: [ai]
+      summary: Get AI product recommendations based on budget and use case
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AiRecommendBody"
+      responses:
+        "200":
+          description: AI recommendations
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AiRecommendResponse"
+
+  /ai/generate-quote:
+    post:
+      operationId: generateAiQuote
+      tags: [ai]
+      summary: AI-generated quotation from conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/GenerateAiQuoteBody"
+      responses:
+        "200":
+          description: Generated quotation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Quotation"
+
 components:
   schemas:
     HealthStatus:
@@ -31,6 +1148,1097 @@ components:
       properties:
         status:
           type: string
-      required:
-        - status
+      required: [status]
 
+    # --- Products ---
+    Product:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        shortDescription:
+          type: ["string", "null"]
+        price:
+          type: number
+        compareAtPrice:
+          type: ["number", "null"]
+        brand:
+          type: string
+        sku:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: ["string", "null"]
+        imageUrl:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+        specs:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isNew:
+          type: boolean
+        stockQty:
+          type: integer
+        averageRating:
+          type: ["number", "null"]
+        reviewCount:
+          type: integer
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - slug
+        - description
+        - price
+        - brand
+        - sku
+        - categoryId
+        - imageUrl
+        - imageUrls
+        - tags
+        - isFeatured
+        - isNew
+        - stockQty
+        - reviewCount
+        - createdAt
+        - updatedAt
+
+    ProductListResponse:
+      type: object
+      properties:
+        products:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+        totalPages:
+          type: integer
+      required: [products, total, page, limit, totalPages]
+
+    CreateProductBody:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: string
+        shortDescription:
+          type: ["string", "null"]
+        price:
+          type: number
+        compareAtPrice:
+          type: ["number", "null"]
+        brand:
+          type: string
+        sku:
+          type: string
+        categoryId:
+          type: integer
+        imageUrl:
+          type: string
+        imageUrls:
+          type: array
+          items:
+            type: string
+        specs:
+          type: ["string", "null"]
+        tags:
+          type: array
+          items:
+            type: string
+        isFeatured:
+          type: boolean
+        isNew:
+          type: boolean
+        stockQty:
+          type: integer
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+      required:
+        - name
+        - slug
+        - description
+        - price
+        - brand
+        - sku
+        - categoryId
+        - imageUrl
+        - stockQty
+
+    UpdateProductBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        description:
+          type: ["string", "null"]
+        shortDescription:
+          type: ["string", "null"]
+        price:
+          type: ["number", "null"]
+        compareAtPrice:
+          type: ["number", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        imageUrls:
+          type: ["array", "null"]
+          items:
+            type: string
+        specs:
+          type: ["string", "null"]
+        tags:
+          type: ["array", "null"]
+          items:
+            type: string
+        isFeatured:
+          type: ["boolean", "null"]
+        isNew:
+          type: ["boolean", "null"]
+        stockQty:
+          type: ["integer", "null"]
+        seoTitle:
+          type: ["string", "null"]
+        seoDescription:
+          type: ["string", "null"]
+
+    # --- Categories ---
+    Category:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        productCount:
+          type: integer
+        parentId:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+      required: [id, name, slug, productCount, createdAt]
+
+    CreateCategoryBody:
+      type: object
+      properties:
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        imageUrl:
+          type: ["string", "null"]
+        parentId:
+          type: ["integer", "null"]
+      required: [name, slug]
+
+    # --- Search ---
+    SearchResponse:
+      type: object
+      properties:
+        results:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+        query:
+          type: string
+      required: [results, total, query]
+
+    CompareProductsBody:
+      type: object
+      properties:
+        productIds:
+          type: array
+          items:
+            type: integer
+      required: [productIds]
+
+    # --- Cart ---
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        productImageUrl:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        subtotal:
+          type: number
+      required: [id, productId, productName, productImageUrl, price, quantity, subtotal]
+
+    Cart:
+      type: object
+      properties:
+        sessionId:
+          type: string
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/CartItem"
+        subtotal:
+          type: number
+        itemCount:
+          type: integer
+      required: [sessionId, items, subtotal, itemCount]
+
+    AddToCartBody:
+      type: object
+      properties:
+        productId:
+          type: integer
+        quantity:
+          type: integer
+      required: [productId, quantity]
+
+    UpdateCartItemBody:
+      type: object
+      properties:
+        quantity:
+          type: integer
+      required: [quantity]
+
+    # --- Orders ---
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        productName:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        subtotal:
+          type: number
+      required: [id, productId, productName, price, quantity, subtotal]
+
+    Order:
+      type: object
+      properties:
+        id:
+          type: integer
+        orderNumber:
+          type: string
+        customerId:
+          type: ["integer", "null"]
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, confirmed, processing, shipped, delivered, cancelled, refunded]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/OrderItem"
+        subtotal:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        paymentMethod:
+          type: ["string", "null"]
+        paymentStatus:
+          type: string
+          enum: [pending, paid, failed, refunded]
+        shippingAddress:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - orderNumber
+        - customerName
+        - customerEmail
+        - status
+        - items
+        - subtotal
+        - discount
+        - total
+        - paymentStatus
+        - createdAt
+        - updatedAt
+
+    OrderListResponse:
+      type: object
+      properties:
+        orders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [orders, total, page, totalPages]
+
+    CreateOrderBody:
+      type: object
+      properties:
+        customerId:
+          type: ["integer", "null"]
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: integer
+              quantity:
+                type: integer
+              price:
+                type: number
+            required: [productId, quantity, price]
+        discount:
+          type: ["number", "null"]
+        paymentMethod:
+          type: ["string", "null"]
+        shippingAddress:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        couponCode:
+          type: ["string", "null"]
+      required: [customerName, customerEmail, items]
+
+    UpdateOrderStatusBody:
+      type: object
+      properties:
+        status:
+          type: ["string", "null"]
+          enum: [pending, confirmed, processing, shipped, delivered, cancelled, refunded, null]
+        paymentStatus:
+          type: ["string", "null"]
+          enum: [pending, paid, failed, refunded, null]
+        notes:
+          type: ["string", "null"]
+
+    # --- Customers ---
+    Customer:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        tier:
+          type: string
+          enum: [standard, silver, gold, vip]
+        totalOrders:
+          type: integer
+        totalSpent:
+          type: number
+        notes:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, email, tier, totalOrders, totalSpent, createdAt]
+
+    CustomerListResponse:
+      type: object
+      properties:
+        customers:
+          type: array
+          items:
+            $ref: "#/components/schemas/Customer"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [customers, total, page, totalPages]
+
+    CreateCustomerBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+      required: [name, email]
+
+    UpdateCustomerBody:
+      type: object
+      properties:
+        name:
+          type: ["string", "null"]
+        phone:
+          type: ["string", "null"]
+        company:
+          type: ["string", "null"]
+        address:
+          type: ["string", "null"]
+        tier:
+          type: ["string", "null"]
+          enum: [standard, silver, gold, vip, null]
+        notes:
+          type: ["string", "null"]
+
+    # --- Quotations ---
+    QuotationItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        unitPrice:
+          type: number
+        quantity:
+          type: integer
+        discount:
+          type: number
+        subtotal:
+          type: number
+      required: [productId, productName, unitPrice, quantity, discount, subtotal]
+
+    Quotation:
+      type: object
+      properties:
+        id:
+          type: integer
+        quoteNumber:
+          type: string
+        customerId:
+          type: ["integer", "null"]
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [draft, sent, accepted, declined, expired]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuotationItem"
+        subtotal:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        validUntil:
+          type: ["string", "null"]
+        notes:
+          type: ["string", "null"]
+        whatsappSent:
+          type: boolean
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - quoteNumber
+        - customerName
+        - customerEmail
+        - status
+        - items
+        - subtotal
+        - discount
+        - total
+        - whatsappSent
+        - createdAt
+        - updatedAt
+
+    QuotationListResponse:
+      type: object
+      properties:
+        quotations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Quotation"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [quotations, total, page, totalPages]
+
+    CreateQuotationBody:
+      type: object
+      properties:
+        customerId:
+          type: ["integer", "null"]
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: integer
+              quantity:
+                type: integer
+              discount:
+                type: ["number", "null"]
+            required: [productId, quantity]
+        discount:
+          type: ["number", "null"]
+        validDays:
+          type: ["integer", "null"]
+        notes:
+          type: ["string", "null"]
+      required: [customerName, customerEmail, items]
+
+    UpdateQuotationBody:
+      type: object
+      properties:
+        status:
+          type: ["string", "null"]
+          enum: [draft, sent, accepted, declined, expired, null]
+        notes:
+          type: ["string", "null"]
+        whatsappSent:
+          type: ["boolean", "null"]
+
+    # --- Inventory ---
+    InventoryRecord:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        sku:
+          type: string
+        stockQty:
+          type: integer
+        reservedQty:
+          type: integer
+        availableQty:
+          type: integer
+        reorderPoint:
+          type: integer
+        updatedAt:
+          type: string
+      required:
+        - productId
+        - productName
+        - sku
+        - stockQty
+        - reservedQty
+        - availableQty
+        - reorderPoint
+        - updatedAt
+
+    UpdateInventoryBody:
+      type: object
+      properties:
+        stockQty:
+          type: ["integer", "null"]
+        reorderPoint:
+          type: ["integer", "null"]
+        adjustment:
+          type: ["integer", "null"]
+        reason:
+          type: ["string", "null"]
+
+    # --- Promotions ---
+    Promotion:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [percentage, fixed, bundle, free_shipping]
+        value:
+          type: number
+        minOrderAmount:
+          type: ["number", "null"]
+        maxUses:
+          type: ["integer", "null"]
+        usedCount:
+          type: integer
+        isActive:
+          type: boolean
+        startsAt:
+          type: ["string", "null"]
+        expiresAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required: [id, name, type, value, usedCount, isActive, createdAt]
+
+    CreatePromotionBody:
+      type: object
+      properties:
+        name:
+          type: string
+        code:
+          type: ["string", "null"]
+        type:
+          type: string
+          enum: [percentage, fixed, bundle, free_shipping]
+        value:
+          type: number
+        minOrderAmount:
+          type: ["number", "null"]
+        maxUses:
+          type: ["integer", "null"]
+        startsAt:
+          type: ["string", "null"]
+        expiresAt:
+          type: ["string", "null"]
+      required: [name, type, value]
+
+    ValidateCouponBody:
+      type: object
+      properties:
+        code:
+          type: string
+        orderAmount:
+          type: number
+      required: [code, orderAmount]
+
+    CouponValidationResult:
+      type: object
+      properties:
+        valid:
+          type: boolean
+        discount:
+          type: ["number", "null"]
+        message:
+          type: string
+        promotion:
+          allOf:
+            - $ref: "#/components/schemas/Promotion"
+          nullable: true
+      required: [valid, message]
+
+    # --- Reviews ---
+    Review:
+      type: object
+      properties:
+        id:
+          type: integer
+        productId:
+          type: integer
+        customerName:
+          type: string
+        rating:
+          type: integer
+        title:
+          type: ["string", "null"]
+        body:
+          type: string
+        isVerified:
+          type: boolean
+        createdAt:
+          type: string
+      required: [id, productId, customerName, rating, body, isVerified, createdAt]
+
+    CreateReviewBody:
+      type: object
+      properties:
+        customerName:
+          type: string
+        rating:
+          type: integer
+        title:
+          type: ["string", "null"]
+        body:
+          type: string
+      required: [customerName, rating, body]
+
+    # --- Analytics ---
+    DashboardAnalytics:
+      type: object
+      properties:
+        totalRevenue:
+          type: number
+        revenueGrowth:
+          type: number
+        totalOrders:
+          type: integer
+        ordersGrowth:
+          type: number
+        totalCustomers:
+          type: integer
+        customersGrowth:
+          type: number
+        averageOrderValue:
+          type: number
+        pendingOrders:
+          type: integer
+        lowStockProducts:
+          type: integer
+        activePromotions:
+          type: integer
+        topCategories:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryStat"
+        recentOrders:
+          type: array
+          items:
+            $ref: "#/components/schemas/Order"
+      required:
+        - totalRevenue
+        - revenueGrowth
+        - totalOrders
+        - ordersGrowth
+        - totalCustomers
+        - customersGrowth
+        - averageOrderValue
+        - pendingOrders
+        - lowStockProducts
+        - activePromotions
+        - topCategories
+        - recentOrders
+
+    RevenueDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        revenue:
+          type: number
+        orders:
+          type: integer
+      required: [date, revenue, orders]
+
+    TopProductStat:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        totalSold:
+          type: integer
+        revenue:
+          type: number
+      required: [productId, productName, totalSold, revenue]
+
+    CategoryStat:
+      type: object
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        revenue:
+          type: number
+        orderCount:
+          type: integer
+        percentage:
+          type: number
+      required: [categoryId, categoryName, revenue, orderCount, percentage]
+
+    # --- POS ---
+    PosSaleItem:
+      type: object
+      properties:
+        productId:
+          type: integer
+        productName:
+          type: string
+        price:
+          type: number
+        quantity:
+          type: integer
+        subtotal:
+          type: number
+      required: [productId, productName, price, quantity, subtotal]
+
+    PosSale:
+      type: object
+      properties:
+        id:
+          type: integer
+        saleNumber:
+          type: string
+        cashierId:
+          type: ["string", "null"]
+        cashierName:
+          type: ["string", "null"]
+        customerName:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/PosSaleItem"
+        subtotal:
+          type: number
+        discount:
+          type: number
+        total:
+          type: number
+        paymentMethod:
+          type: string
+          enum: [cash, card, mobile, bank_transfer]
+        amountTendered:
+          type: ["number", "null"]
+        change:
+          type: ["number", "null"]
+        receiptNote:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+      required:
+        - id
+        - saleNumber
+        - items
+        - subtotal
+        - discount
+        - total
+        - paymentMethod
+        - createdAt
+
+    PosSaleListResponse:
+      type: object
+      properties:
+        sales:
+          type: array
+          items:
+            $ref: "#/components/schemas/PosSale"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required: [sales, total, page, totalPages]
+
+    CreatePosSaleBody:
+      type: object
+      properties:
+        cashierId:
+          type: ["string", "null"]
+        cashierName:
+          type: ["string", "null"]
+        customerName:
+          type: ["string", "null"]
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              productId:
+                type: integer
+              quantity:
+                type: integer
+              price:
+                type: number
+            required: [productId, quantity, price]
+        discount:
+          type: ["number", "null"]
+        paymentMethod:
+          type: string
+          enum: [cash, card, mobile, bank_transfer]
+        amountTendered:
+          type: ["number", "null"]
+        receiptNote:
+          type: ["string", "null"]
+        couponCode:
+          type: ["string", "null"]
+      required: [items, paymentMethod]
+
+    PosSummary:
+      type: object
+      properties:
+        date:
+          type: string
+        totalSales:
+          type: integer
+        totalRevenue:
+          type: number
+        cashSales:
+          type: number
+        cardSales:
+          type: number
+        mobileSales:
+          type: number
+        bankTransferSales:
+          type: number
+        topProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/TopProductStat"
+      required:
+        - date
+        - totalSales
+        - totalRevenue
+        - cashSales
+        - cardSales
+        - mobileSales
+        - bankTransferSales
+        - topProducts
+
+    # --- AI Assistant ---
+    AiChatMessage:
+      type: object
+      properties:
+        role:
+          type: string
+          enum: [user, assistant]
+        content:
+          type: string
+      required: [role, content]
+
+    AiChatBody:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiChatMessage"
+        sessionId:
+          type: ["string", "null"]
+        context:
+          type: ["string", "null"]
+      required: [messages]
+
+    AiChatResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        recommendedProducts:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        suggestedAction:
+          type: ["string", "null"]
+          enum: [view_product, add_to_cart, get_quote, contact_whatsapp, null]
+        whatsappUrl:
+          type: ["string", "null"]
+      required: [message, recommendedProducts]
+
+    AiRecommendBody:
+      type: object
+      properties:
+        budget:
+          type: ["number", "null"]
+        useCase:
+          type: string
+        preferences:
+          type: ["string", "null"]
+        sessionId:
+          type: ["string", "null"]
+      required: [useCase]
+
+    AiRecommendResponse:
+      type: object
+      properties:
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Product"
+        explanation:
+          type: string
+        budgetRange:
+          type: ["string", "null"]
+      required: [recommendations, explanation]
+
+    GenerateAiQuoteBody:
+      type: object
+      properties:
+        messages:
+          type: array
+          items:
+            $ref: "#/components/schemas/AiChatMessage"
+        customerName:
+          type: string
+        customerEmail:
+          type: string
+        customerPhone:
+          type: ["string", "null"]
+      required: [messages, customerName, customerEmail]

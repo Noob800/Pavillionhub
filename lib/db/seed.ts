@@ -1,0 +1,215 @@
+import { db, categoriesTable, productsTable } from "./src/index";
+
+async function seed() {
+  console.log("Seeding database...");
+
+  const [laptops, desktops, accessories, components, monitors] = await db.insert(categoriesTable).values([
+    { name: "Laptops", slug: "laptops", description: "Premium laptops for every use case", imageUrl: null, displayOrder: 1 },
+    { name: "Desktops", slug: "desktops", description: "High-performance desktop computers", imageUrl: null, displayOrder: 2 },
+    { name: "Accessories", slug: "accessories", description: "Keyboards, mice, headsets and more", imageUrl: null, displayOrder: 3 },
+    { name: "Components", slug: "components", description: "GPUs, CPUs, RAM, and storage", imageUrl: null, displayOrder: 4 },
+    { name: "Monitors", slug: "monitors", description: "4K and high-refresh-rate displays", imageUrl: null, displayOrder: 5 },
+  ]).returning();
+
+  const products = [
+    {
+      name: "MacBook Pro 16\" M3 Max",
+      slug: "macbook-pro-16-m3-max",
+      description: "The most powerful MacBook Pro ever. With M3 Max chip, up to 128GB unified memory, and incredible battery life — this is the pro laptop for professionals.",
+      shortDescription: "M3 Max, 36GB RAM, 1TB SSD — the ultimate pro laptop",
+      price: "3999.00", compareAtPrice: "4499.00",
+      brand: "Apple", sku: "MBP-M3MAX-36-1TB",
+      categoryId: laptops.id,
+      imageUrl: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=800&q=80"],
+      specs: JSON.stringify({ CPU: "Apple M3 Max", RAM: "36GB Unified", Storage: "1TB NVMe SSD", Display: "16.2\" Liquid Retina XDR", Battery: "22h", GPU: "38-core GPU" }),
+      tags: ["apple", "macbook", "pro", "m3"],
+      isFeatured: true, isNew: true, stockQty: 15,
+      averageRating: "4.9", reviewCount: 128,
+      seoTitle: "MacBook Pro 16 M3 Max | TechStore", seoDescription: "Buy the MacBook Pro 16 with M3 Max chip at TechStore."
+    },
+    {
+      name: "Dell XPS 15 OLED",
+      slug: "dell-xps-15-oled",
+      description: "Stunning OLED display, Intel Core i9 processor, and RTX 4070 graphics in a slim, premium chassis.",
+      shortDescription: "i9-13900H, RTX 4070, 32GB RAM, OLED display",
+      price: "2499.00", compareAtPrice: "2799.00",
+      brand: "Dell", sku: "XPS-15-OLED-32-1TB",
+      categoryId: laptops.id,
+      imageUrl: "https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1593642632559-0c6d3fc62b89?w=800&q=80"],
+      specs: JSON.stringify({ CPU: "Intel Core i9-13900H", RAM: "32GB DDR5", Storage: "1TB PCIe NVMe", Display: "15.6\" 3.5K OLED", GPU: "NVIDIA RTX 4070 8GB" }),
+      tags: ["dell", "xps", "oled", "rtx"],
+      isFeatured: true, isNew: false, stockQty: 22,
+      averageRating: "4.7", reviewCount: 89,
+      seoTitle: "Dell XPS 15 OLED | TechStore", seoDescription: "Dell XPS 15 with OLED display and RTX 4070 at TechStore."
+    },
+    {
+      name: "ASUS ROG Zephyrus G16",
+      slug: "asus-rog-zephyrus-g16",
+      description: "Ultra-slim gaming powerhouse with AMD Ryzen 9 and NVIDIA RTX 4080. Built for those who demand the best gaming performance in a portable form factor.",
+      shortDescription: "Ryzen 9 7945HX, RTX 4080, 32GB DDR5, 240Hz OLED",
+      price: "2999.00", compareAtPrice: null,
+      brand: "ASUS", sku: "ROG-G16-R9-4080",
+      categoryId: laptops.id,
+      imageUrl: "https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1603302576837-37561b2e2302?w=800&q=80"],
+      specs: JSON.stringify({ CPU: "AMD Ryzen 9 7945HX", RAM: "32GB DDR5 4800MHz", Storage: "2TB NVMe Gen4", Display: "16\" 240Hz QHD+ OLED", GPU: "NVIDIA RTX 4080 12GB" }),
+      tags: ["asus", "rog", "gaming", "rtx4080"],
+      isFeatured: true, isNew: true, stockQty: 8,
+      averageRating: "4.8", reviewCount: 64,
+      seoTitle: "ASUS ROG Zephyrus G16 | TechStore", seoDescription: null
+    },
+    {
+      name: "Custom RTX 4090 Gaming PC",
+      slug: "custom-rtx-4090-gaming-pc",
+      description: "Our flagship custom desktop build. Featuring the latest Intel Core i9-14900K, NVIDIA RTX 4090, and 64GB DDR5 RAM in a stunning tempered glass case.",
+      shortDescription: "i9-14900K, RTX 4090 24GB, 64GB DDR5, 4TB NVMe",
+      price: "5999.00", compareAtPrice: "6499.00",
+      brand: "TechStore Custom", sku: "CS-4090-I9-64-4TB",
+      categoryId: desktops.id,
+      imageUrl: "https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1587202372775-e229f172b9d7?w=800&q=80"],
+      specs: JSON.stringify({ CPU: "Intel Core i9-14900K", GPU: "NVIDIA RTX 4090 24GB", RAM: "64GB DDR5 6000MHz", Storage: "4TB PCIe 5.0 NVMe", Motherboard: "ASUS ROG Maximus Z790", Cooling: "360mm AIO Liquid Cooling", PSU: "1200W 80+ Platinum" }),
+      tags: ["gaming", "desktop", "rtx4090", "custom"],
+      isFeatured: true, isNew: true, stockQty: 5,
+      averageRating: "5.0", reviewCount: 32,
+      seoTitle: "Custom RTX 4090 Gaming PC | TechStore", seoDescription: null
+    },
+    {
+      name: "Mac Pro M2 Ultra",
+      slug: "mac-pro-m2-ultra",
+      description: "The new Mac Pro with M2 Ultra chip delivers extreme performance for pro workloads — video, music, 3D rendering, machine learning, and more.",
+      shortDescription: "M2 Ultra, 192GB RAM, 8TB SSD, PCIe expansion",
+      price: "7999.00", compareAtPrice: null,
+      brand: "Apple", sku: "MACPRO-M2ULTRA-192-8TB",
+      categoryId: desktops.id,
+      imageUrl: "https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1622979135225-d2ba269cf1ac?w=800&q=80"],
+      specs: JSON.stringify({ CPU: "Apple M2 Ultra", RAM: "192GB Unified Memory", Storage: "8TB NVMe SSD", GPU: "76-core GPU", Expansion: "6x PCIe Gen 4 slots" }),
+      tags: ["apple", "mac pro", "workstation"],
+      isFeatured: false, isNew: false, stockQty: 3,
+      averageRating: "4.9", reviewCount: 18,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "Keychron Q1 Pro Wireless",
+      slug: "keychron-q1-pro-wireless",
+      description: "Premium wireless mechanical keyboard with hot-swappable switches, CNC aluminum body, and RGB backlight. The ultimate typing experience.",
+      shortDescription: "Wireless mechanical keyboard, RGB, CNC aluminum",
+      price: "199.00", compareAtPrice: "229.00",
+      brand: "Keychron", sku: "Q1-PRO-WL-RGB",
+      categoryId: accessories.id,
+      imageUrl: "https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1618384887929-16ec33fab9ef?w=800&q=80"],
+      specs: JSON.stringify({ Switch: "Gateron G Pro Red (Hot-swap)", Connectivity: "Bluetooth 5.1 / USB-C", Layout: "75% (84 keys)", Backlight: "RGB", Body: "CNC Aluminum", Battery: "4000mAh" }),
+      tags: ["keyboard", "mechanical", "wireless", "keychron"],
+      isFeatured: false, isNew: true, stockQty: 45,
+      averageRating: "4.8", reviewCount: 215,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "Logitech MX Master 3S",
+      slug: "logitech-mx-master-3s",
+      description: "The most advanced master series mouse. Ultra-quiet clicks, high-precision electromagnetic scroll wheel, and all-day comfort.",
+      shortDescription: "Advanced wireless mouse, MagSpeed scroll, 8K DPI",
+      price: "99.00", compareAtPrice: "119.00",
+      brand: "Logitech", sku: "MX-MASTER-3S-BLK",
+      categoryId: accessories.id,
+      imageUrl: "https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1527864550417-7fd91fc51a46?w=800&q=80"],
+      specs: JSON.stringify({ DPI: "200-8000 DPI", Connectivity: "Bluetooth / Logi Bolt USB", Battery: "70 days on full charge", Buttons: "7 programmable", Scroll: "MagSpeed electromagnetic" }),
+      tags: ["mouse", "logitech", "wireless", "mx master"],
+      isFeatured: false, isNew: false, stockQty: 78,
+      averageRating: "4.7", reviewCount: 892,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "NVIDIA RTX 4090 Founders Edition",
+      slug: "nvidia-rtx-4090-founders",
+      description: "The ultimate GPU for gaming and creative work. 24GB GDDR6X memory, Ada Lovelace architecture, and up to 4x performance vs. RTX 3090 Ti.",
+      shortDescription: "24GB GDDR6X, Ada Lovelace, 16384 CUDA cores",
+      price: "1599.00", compareAtPrice: "1999.00",
+      brand: "NVIDIA", sku: "RTX-4090-FE-24GB",
+      categoryId: components.id,
+      imageUrl: "https://images.unsplash.com/photo-1591488320449-011701bb6704?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1591488320449-011701bb6704?w=800&q=80"],
+      specs: JSON.stringify({ VRAM: "24GB GDDR6X", CUDA_Cores: "16384", Boost_Clock: "2.52 GHz", TDP: "450W", Interface: "PCIe 4.0 x16", Power_Connector: "1x 16-pin" }),
+      tags: ["gpu", "nvidia", "rtx4090", "gaming"],
+      isFeatured: true, isNew: false, stockQty: 12,
+      averageRating: "4.9", reviewCount: 342,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "Samsung 990 Pro 2TB NVMe SSD",
+      slug: "samsung-990-pro-2tb-nvme",
+      description: "Samsung's fastest NVMe SSD. Up to 7,450 MB/s read speed, optimized thermal control, and enhanced endurance for intensive workloads.",
+      shortDescription: "PCIe 4.0 NVMe, 7450MB/s read, 2TB",
+      price: "189.00", compareAtPrice: "229.00",
+      brand: "Samsung", sku: "990PRO-2TB-M2",
+      categoryId: components.id,
+      imageUrl: "https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1597872200969-2b65d56bd16b?w=800&q=80"],
+      specs: JSON.stringify({ Capacity: "2TB", Interface: "PCIe 4.0 x4 NVMe 2.0", Sequential_Read: "7,450 MB/s", Sequential_Write: "6,900 MB/s", Form_Factor: "M.2 2280", Endurance: "1,200 TBW" }),
+      tags: ["ssd", "nvme", "samsung", "storage"],
+      isFeatured: false, isNew: false, stockQty: 65,
+      averageRating: "4.8", reviewCount: 567,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "LG 32GQ950 UltraGear 4K 144Hz",
+      slug: "lg-32gq950-ultragear-4k-144hz",
+      description: "32-inch Nano IPS gaming monitor with 4K resolution and 144Hz refresh rate. NVIDIA G-Sync Ultimate and True 1ms response time.",
+      shortDescription: "4K 144Hz, Nano IPS, G-Sync Ultimate, 32\"",
+      price: "899.00", compareAtPrice: "1099.00",
+      brand: "LG", sku: "32GQ950-B-4K144",
+      categoryId: monitors.id,
+      imageUrl: "https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?w=800&q=80"],
+      specs: JSON.stringify({ Panel: "Nano IPS", Resolution: "3840x2160 (4K UHD)", Refresh_Rate: "144Hz", Response_Time: "1ms GtG", HDR: "VESA DisplayHDR 1000", Sync: "NVIDIA G-Sync Ultimate", Size: "32 inches" }),
+      tags: ["monitor", "4k", "gaming", "lg", "144hz"],
+      isFeatured: true, isNew: false, stockQty: 18,
+      averageRating: "4.6", reviewCount: 178,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "Sony WH-1000XM5 Headphones",
+      slug: "sony-wh1000xm5",
+      description: "Industry-leading noise canceling with eight microphones. Exceptional sound quality with Speak-to-Chat and 30h battery life.",
+      shortDescription: "Best-in-class ANC, 30h battery, multipoint connect",
+      price: "349.00", compareAtPrice: "399.00",
+      brand: "Sony", sku: "WH1000XM5-BLK",
+      categoryId: accessories.id,
+      imageUrl: "https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1546435770-a3e426bf472b?w=800&q=80"],
+      specs: JSON.stringify({ Driver: "30mm", ANC: "8-mic system", Battery: "30 hours (ANC on)", Charging: "USB-C (3h full charge, 3min=3h)", Connectivity: "Bluetooth 5.2 multipoint" }),
+      tags: ["headphones", "sony", "anc", "wireless"],
+      isFeatured: false, isNew: false, stockQty: 43,
+      averageRating: "4.7", reviewCount: 1234,
+      seoTitle: null, seoDescription: null
+    },
+    {
+      name: "Corsair Vengeance RGB 32GB DDR5",
+      slug: "corsair-vengeance-rgb-32gb-ddr5",
+      description: "DDR5 memory with dynamic RGB lighting and high-performance speeds. Optimized for Intel and AMD DDR5 platforms.",
+      shortDescription: "32GB (2x16) DDR5-5600 with RGB, CL36",
+      price: "129.00", compareAtPrice: "159.00",
+      brand: "Corsair", sku: "CMH32GX5M2B5600C36",
+      categoryId: components.id,
+      imageUrl: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80",
+      imageUrls: ["https://images.unsplash.com/photo-1518770660439-4636190af475?w=800&q=80"],
+      specs: JSON.stringify({ Capacity: "32GB (2x16GB)", Speed: "DDR5-5600", Timings: "CL36-36-36-76", Voltage: "1.25V", RGB: "Yes - iCUE compatible" }),
+      tags: ["ram", "ddr5", "corsair", "rgb"],
+      isFeatured: false, isNew: true, stockQty: 55,
+      averageRating: "4.6", reviewCount: 389,
+      seoTitle: null, seoDescription: null
+    },
+  ];
+
+  const insertedProducts = await db.insert(productsTable).values(products as any).returning();
+  console.log(`✅ Seeded ${insertedProducts.length} products`);
+  console.log("✅ Database seeded successfully");
+  process.exit(0);
+}
+
+seed().catch((err) => { console.error(err); process.exit(1); });
