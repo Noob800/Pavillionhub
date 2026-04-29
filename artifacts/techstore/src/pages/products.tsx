@@ -113,19 +113,19 @@ export default function ProductsPage() {
       <div>
         <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Services</h3>
         <div className="space-y-1">
-          <Link href="/services/repairs" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+          <Link href="/services/repairs" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
             <Wrench className="h-4 w-4" />
             Laptop Repair
           </Link>
-          <Link href="/services/upgrades" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+          <Link href="/services/upgrades" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
             <Zap className="h-4 w-4" />
             Upgrades
           </Link>
-          <Link href="/services/trade-in" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+          <Link href="/services/trade-in" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
             <ArrowLeftRight className="h-4 w-4" />
             Trade-In
           </Link>
-          <Link href="/services/business" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+          <Link href="/services/business" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-blue-600 hover:bg-blue-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
             <Building2 className="h-4 w-4" />
             Business Orders
           </Link>

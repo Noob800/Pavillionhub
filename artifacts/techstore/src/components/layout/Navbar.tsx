@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingCart, Menu, User, Phone, X, ChevronDown } from "lucide-react";
+import { ShoppingCart, Menu, User, Phone, X, FileText, Wrench, Zap, ArrowLeftRight, Building2, HeadphonesIcon } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { useCartCount } from "@/lib/cart-store";
@@ -28,7 +28,7 @@ function AnnouncementBar() {
   if (!isVisible) return null;
 
   return (
-    <div className="bg-blue-700 text-white text-[12px] py-2 px-4 relative text-center font-medium tracking-wide">
+    <div className="bg-blue-700 text-white text-[11px] py-2 px-4 relative text-center font-medium tracking-wide">
       🇰🇪 Free Delivery within Nairobi for Orders Over KES 50,000 &mdash; Shop Now →
       <button
         onClick={dismiss}
@@ -41,54 +41,65 @@ function AnnouncementBar() {
   );
 }
 
-const productCategories = [
-  { name: "Laptops",     href: "/products?category=laptops" },
-  { name: "Desktops",   href: "/products?category=desktops" },
-  { name: "Accessories",href: "/products?category=accessories" },
-  { name: "Components", href: "/products?category=components" },
-  { name: "All Products", href: "/products" },
+const serviceLinks = [
+  { name: "Repairs",        href: "/services/repairs",  icon: Wrench },
+  { name: "Upgrades",       href: "/services/upgrades", icon: Zap },
+  { name: "Trade-In",       href: "/services/trade-in", icon: ArrowLeftRight },
+  { name: "Business",       href: "/services/business", icon: Building2 },
+  { name: "Support",        href: "/support",           icon: HeadphonesIcon },
 ];
 
-const serviceLinks = [
-  { name: "Repairs",   href: "/services/repairs" },
-  { name: "Upgrades",  href: "/services/upgrades" },
-  { name: "Trade-In",  href: "/services/trade-in" },
-  { name: "Business",  href: "/services/business" },
-  { name: "Support",   href: "/support" },
+const productCategories = [
+  { name: "Laptops",      href: "/products?category=laptops" },
+  { name: "Desktops",     href: "/products?category=desktops" },
+  { name: "Accessories",  href: "/products?category=accessories" },
+  { name: "Components",   href: "/products?category=components" },
+  { name: "All Products", href: "/products" },
 ];
 
 export function Navbar() {
   const [location] = useLocation();
   const cartCount = useCartCount();
 
-  const allNavLinks = [...productCategories, ...serviceLinks];
-
   return (
     <>
       <AnnouncementBar />
 
       <header className="sticky top-0 z-50 w-full bg-white shadow-sm">
+
         {/* ── Main header row ─────────────────────────────── */}
-        <div className="border-b border-zinc-100 h-[68px]">
-          <div className="container h-full flex items-center gap-4">
+        <div className="border-b border-zinc-100">
+          <div className="container h-[66px] flex items-center gap-3 md:gap-4">
 
             {/* Logo */}
-            <Link href="/" className="flex items-center flex-shrink-0 mr-2">
-              <span className="text-[22px] font-extrabold tracking-tight leading-none text-zinc-900">
+            <Link href="/" className="flex items-center flex-shrink-0">
+              <span className="text-[20px] md:text-[22px] font-extrabold tracking-tight leading-none text-zinc-900">
                 PAVILLION<span className="text-blue-600">HUB</span>
               </span>
             </Link>
 
             {/* Search — takes all remaining space on desktop */}
-            <div className="hidden md:flex flex-1">
+            <div className="hidden md:flex flex-1 max-w-2xl mx-auto">
               <AISearchBar />
             </div>
 
             {/* Right cluster */}
             <div className="flex items-center gap-1 ml-auto md:ml-0">
 
+              {/* Get a Quote — md+ */}
+              <Link href="/services/business" className="hidden md:flex">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 border-blue-200 text-blue-700 hover:bg-blue-50 hover:border-blue-300 font-semibold text-[12px] h-9 px-3 rounded-lg"
+                >
+                  <FileText className="h-3.5 w-3.5" />
+                  Get a Quote
+                </Button>
+              </Link>
+
               {/* Phone — lg+ only */}
-              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-zinc-50 transition-colors cursor-default">
+              <div className="hidden lg:flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-zinc-50 transition-colors cursor-default ml-1">
                 <div className="bg-blue-50 p-1.5 rounded-full">
                   <Phone className="h-3.5 w-3.5 text-blue-600" />
                 </div>
@@ -127,17 +138,30 @@ export function Navbar() {
                     <span className="sr-only">Menu</span>
                   </Button>
                 </SheetTrigger>
-                <SheetContent side="right" className="w-[300px] p-0">
-                  <div className="p-5 border-b border-zinc-100 bg-blue-700">
+                <SheetContent side="right" className="w-[300px] p-0 flex flex-col">
+                  {/* Mobile sheet header */}
+                  <div className="p-5 bg-zinc-950 flex-shrink-0">
                     <SheetTitle className="text-left text-[18px] font-extrabold text-white tracking-tight">
-                      PAVILLION<span className="text-yellow-300">HUB</span>
+                      PAVILLION<span className="text-blue-400">HUB</span>
                     </SheetTitle>
+                    <p className="text-zinc-500 text-[11px] mt-0.5">Nairobi's Tech Destination</p>
                   </div>
-                  <div className="p-4 overflow-y-auto">
+
+                  <div className="flex-1 overflow-y-auto p-4">
+                    {/* Mobile search */}
                     <div className="mb-5">
                       <AISearchBar />
                     </div>
 
+                    {/* Get a Quote mobile */}
+                    <Link href="/services/business">
+                      <Button className="w-full mb-5 gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl">
+                        <FileText className="h-4 w-4" />
+                        Get a Quote
+                      </Button>
+                    </Link>
+
+                    {/* Shop section */}
                     <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-400 px-2 mb-2">Shop</p>
                     <nav className="flex flex-col gap-0.5 mb-5">
                       {productCategories.map((cat) => (
@@ -156,23 +180,41 @@ export function Navbar() {
                       ))}
                     </nav>
 
+                    {/* Services section */}
                     <p className="text-[9px] font-bold uppercase tracking-widest text-zinc-400 px-2 mb-2">Services</p>
-                    <nav className="flex flex-col gap-0.5">
-                      {serviceLinks.map((s) => (
-                        <Link
-                          key={s.name}
-                          href={s.href}
-                          className={cn(
-                            "flex items-center px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors",
-                            location === s.href
-                              ? "bg-blue-50 text-blue-700"
-                              : "hover:bg-zinc-50 text-blue-700"
-                          )}
-                        >
-                          {s.name}
-                        </Link>
-                      ))}
+                    <nav className="flex flex-col gap-0.5 mb-5">
+                      {serviceLinks.map((s) => {
+                        const Icon = s.icon;
+                        return (
+                          <Link
+                            key={s.name}
+                            href={s.href}
+                            className={cn(
+                              "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors",
+                              location === s.href
+                                ? "bg-blue-50 text-blue-700"
+                                : "hover:bg-zinc-50 text-zinc-700"
+                            )}
+                          >
+                            <Icon className="h-4 w-4 text-blue-500" />
+                            {s.name}
+                          </Link>
+                        );
+                      })}
                     </nav>
+
+                    {/* Phone */}
+                    <div className="mt-auto pt-3 border-t border-zinc-100">
+                      <a href="tel:+254700123456" className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-zinc-50 transition-colors">
+                        <div className="bg-blue-50 p-2 rounded-full">
+                          <Phone className="h-4 w-4 text-blue-600" />
+                        </div>
+                        <div>
+                          <p className="text-[10px] text-zinc-400 font-semibold uppercase tracking-widest">Call Us</p>
+                          <p className="text-sm font-bold text-zinc-900">0700 123 456</p>
+                        </div>
+                      </a>
+                    </div>
                   </div>
                 </SheetContent>
               </Sheet>
@@ -180,48 +222,42 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* ── Category / service bar ────────────────────── */}
-        <div className="bg-blue-700 h-10 overflow-x-auto scrollbar-hide">
-          <div className="container h-full">
-            <nav className="flex items-center h-full whitespace-nowrap text-[13px] font-medium">
+        {/* ── Slim services / utility strip ────────────────── */}
+        <div className="bg-zinc-950 overflow-x-auto scrollbar-hide">
+          <div className="container">
+            <nav className="flex items-center h-9 whitespace-nowrap text-[12px] font-medium justify-between">
 
-              {/* Product categories */}
-              {productCategories.map((cat) => (
-                <Link
-                  key={cat.name}
-                  href={cat.href}
-                  className={cn(
-                    "h-full flex items-center px-3.5 border-b-2 transition-colors shrink-0",
-                    location === cat.href
-                      ? "border-white text-white font-semibold"
-                      : "border-transparent text-blue-100 hover:text-white hover:border-blue-300"
-                  )}
-                >
-                  {cat.name}
-                </Link>
-              ))}
+              {/* Service links left */}
+              <div className="flex items-center h-full">
+                {serviceLinks.map((s, idx) => {
+                  const Icon = s.icon;
+                  return (
+                    <Link
+                      key={s.name}
+                      href={s.href}
+                      className={cn(
+                        "h-full flex items-center gap-1.5 px-3 md:px-4 border-b-2 transition-colors shrink-0",
+                        location === s.href
+                          ? "border-blue-400 text-blue-300"
+                          : "border-transparent text-zinc-400 hover:text-white hover:border-zinc-500"
+                      )}
+                    >
+                      <Icon className="h-3 w-3 shrink-0" />
+                      <span className={idx >= 2 ? "hidden sm:inline" : ""}>{s.name}</span>
+                    </Link>
+                  );
+                })}
+              </div>
 
-              {/* Divider */}
-              <div className="h-4 w-px bg-blue-500 mx-1 shrink-0" />
-
-              {/* Service links — visually distinct */}
-              {serviceLinks.map((s) => (
-                <Link
-                  key={s.name}
-                  href={s.href}
-                  className={cn(
-                    "h-full flex items-center px-3.5 border-b-2 transition-colors shrink-0 font-semibold",
-                    location === s.href
-                      ? "border-yellow-300 text-yellow-300"
-                      : "border-transparent text-yellow-200 hover:text-yellow-300 hover:border-yellow-400"
-                  )}
-                >
-                  {s.name}
-                </Link>
-              ))}
+              {/* Right: delivery note */}
+              <div className="hidden md:flex items-center gap-1.5 text-zinc-500 text-[11px] pr-1 shrink-0">
+                <span className="text-zinc-600">🇰🇪</span>
+                <span>Free delivery · Nairobi orders KES 50k+</span>
+              </div>
             </nav>
           </div>
         </div>
+
       </header>
     </>
   );
