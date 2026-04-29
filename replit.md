@@ -6,10 +6,11 @@ Full-stack premium technology marketplace for the Kenyan market. Features laptop
 ## Brand Identity
 - **Name**: Pavillion Hub
 - **Tagline**: Kenya's Premier Tech Destination
-- **Logo**: PAVILLION (black bold) + HUB (emerald-600 font-black)
+- **Logo**: Lightning bolt icon (dark square) + PAVILLION (black bold) + HUB (blue-600)
 - **Currency**: KES (Kenyan Shillings) — usdToKes() converts DB USD prices at ×130 rate
 - **Location**: Westlands, Nairobi, Kenya
-- **Colors**: White/Black foundation, Emerald-600 (CTAs/trust), Blue-600 (AI/brand/compare)
+- **Colors**: Blue-600 (primary CTAs/brand), Black/White (nav/text/bg), Emerald (trust signals only: warranty, in-stock, order confirm)
+- **AI Assistant**: Mr.P — conversational AI layer, powered by OpenAI, floating on all pages
 
 ## Stack
 

@@ -1,6 +1,6 @@
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
-import { FloatingChat } from "@/components/common/FloatingChat";
+import { MrP } from "@/components/ai/MrP";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -12,7 +12,7 @@ export function Layout({ children }: LayoutProps) {
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />
-      <FloatingChat />
+      <MrP />
     </div>
   );
 }
