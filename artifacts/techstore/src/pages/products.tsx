@@ -205,7 +205,7 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* ── Intro section (collapses on scroll) ─────────── */}
+      {/* ── Intro section (scrolls away) ────────────────── */}
       <div className="bg-zinc-950">
         <div className="container mx-auto px-4 pt-4 pb-3 md:pt-5 md:pb-4">
           {/* Breadcrumb */}
@@ -234,41 +234,41 @@ export default function ProductsPage() {
             )}
           </div>
         </div>
+      </div>
 
-        {/* ── Sticky controls bar (search + chips) ──────── */}
-        <div className="sticky top-[66px] z-40 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 shadow-lg shadow-black/40">
-          <div className="container mx-auto px-4 py-2.5 md:py-3 flex flex-col gap-2.5">
-            {/* AI Search */}
-            <div className="max-w-2xl w-full">
-              <AISearchBar
-                placeholder={categoryParam
-                  ? `Search ${currentCategoryName}, compare specs, find deals…`
-                  : "Describe what you need or search products…"}
-              />
-            </div>
+      {/* ── Sticky controls bar (search + chips) — sibling of long page content so sticky works ──────── */}
+      <div className="sticky top-[66px] z-40 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 shadow-lg shadow-black/40">
+        <div className="container mx-auto px-4 py-2.5 md:py-3 flex flex-col gap-2.5">
+          {/* AI Search */}
+          <div className="max-w-2xl w-full">
+            <AISearchBar
+              placeholder={categoryParam
+                ? `Search ${currentCategoryName}, compare specs, find deals…`
+                : "Describe what you need or search products…"}
+            />
+          </div>
 
-            {/* Quick category chips */}
-            <div className="flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1">
-              {[
-                { label: "All Products", href: "/products", active: !categoryParam },
-                { label: "Laptops", href: "/products?category=laptops", active: categoryParam === "laptops" },
-                { label: "Desktops", href: "/products?category=desktops", active: categoryParam === "desktops" },
-                { label: "Accessories", href: "/products?category=accessories", active: categoryParam === "accessories" },
-                { label: "Components", href: "/products?category=components", active: categoryParam === "components" },
-                { label: "🔥 Deals", href: "/deals", active: false },
-              ].map((chip) => (
-                <Link key={chip.label} href={chip.href}>
-                  <span className={cn(
-                    "inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
-                    chip.active
-                      ? "bg-blue-600 text-white"
-                      : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white border border-zinc-700"
-                  )}>
-                    {chip.label}
-                  </span>
-                </Link>
-              ))}
-            </div>
+          {/* Quick category chips */}
+          <div className="flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1">
+            {[
+              { label: "All Products", href: "/products", active: !categoryParam },
+              { label: "Laptops", href: "/products?category=laptops", active: categoryParam === "laptops" },
+              { label: "Desktops", href: "/products?category=desktops", active: categoryParam === "desktops" },
+              { label: "Accessories", href: "/products?category=accessories", active: categoryParam === "accessories" },
+              { label: "Components", href: "/products?category=components", active: categoryParam === "components" },
+              { label: "🔥 Deals", href: "/deals", active: false },
+            ].map((chip) => (
+              <Link key={chip.label} href={chip.href}>
+                <span className={cn(
+                  "inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
+                  chip.active
+                    ? "bg-blue-600 text-white"
+                    : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white border border-zinc-700"
+                )}>
+                  {chip.label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </div>
