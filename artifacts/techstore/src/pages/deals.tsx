@@ -47,7 +47,7 @@ export default function DealsPage() {
 
   return (
     <div className="container py-12">
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-600 to-blue-600 p-8 md:p-12 mb-12 text-white">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-blue-700 to-blue-500 p-8 md:p-12 mb-12 text-white">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-8">
           <div className="max-w-xl">
             <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider mb-4">

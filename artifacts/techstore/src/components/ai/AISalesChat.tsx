@@ -179,7 +179,7 @@ export const AISalesChat: React.FC = () => {
                 onChange={(e) => setInput(e.target.value)}
                 className="flex-grow"
               />
-              <Button type="submit" size="icon" disabled={!input.trim() || isLoading} className="bg-emerald-600 hover:bg-emerald-700">
+              <Button type="submit" size="icon" disabled={!input.trim() || isLoading} className="bg-blue-600 hover:bg-blue-700">
                 <Send className="h-4 w-4" />
               </Button>
             </form>
@@ -188,7 +188,7 @@ export const AISalesChat: React.FC = () => {
       ) : (
         <Button 
           size="icon" 
-          className="h-14 w-14 rounded-full shadow-xl bg-emerald-600 hover:bg-emerald-700 hover:scale-110 transition-all duration-300"
+          className="h-14 w-14 rounded-full shadow-xl bg-blue-600 hover:bg-blue-700 hover:scale-110 transition-all duration-300"
           onClick={() => setIsOpen(true)}
         >
           <MessageSquare className="h-6 w-6" />

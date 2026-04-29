@@ -51,7 +51,7 @@ export const AIRecommendWidget: React.FC = () => {
 
           <form onSubmit={handleRecommend} className="relative max-w-2xl mx-auto mb-16">
             <div className="relative group">
-              <div className="absolute -inset-1 bg-gradient-to-r from-emerald-600 to-blue-600 rounded-full blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
+              <div className="absolute -inset-1 bg-gradient-to-r from-blue-700 to-blue-500 rounded-full blur opacity-25 group-hover:opacity-40 transition duration-1000 group-hover:duration-200"></div>
               <div className="relative flex items-center">
                 <Input
                   placeholder="Describe what you need (e.g. 'I need a laptop for video editing under $2000')"
@@ -62,7 +62,7 @@ export const AIRecommendWidget: React.FC = () => {
                 />
                 <Button 
                   type="submit" 
-                  className="absolute right-1.5 top-1.5 bottom-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 px-8 text-sm font-bold"
+                  className="absolute right-1.5 top-1.5 bottom-1.5 rounded-full bg-blue-600 hover:bg-blue-700 px-8 text-sm font-bold"
                   disabled={!input.trim() || isLoading}
                 >
                   {isLoading ? (

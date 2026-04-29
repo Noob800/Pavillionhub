@@ -57,7 +57,7 @@ export const CategoryGrid: React.FC = () => {
       <div className="container mx-auto px-4">
         <div className="flex items-center justify-between mb-8">
           <h2 className="text-2xl font-bold tracking-tight text-zinc-900">Explore Pavillion Hub</h2>
-          <Link href="/products" className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+          <Link href="/products" className="text-sm font-semibold text-blue-600 hover:text-blue-700">
             View all products
           </Link>
         </div>

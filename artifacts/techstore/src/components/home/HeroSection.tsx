@@ -10,7 +10,7 @@ export const HeroSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           {/* Left Side */}
           <div className="lg:col-span-7 text-white">
-            <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-600/10 border border-emerald-600/20 text-emerald-500 text-xs font-bold tracking-wider uppercase mb-6">
+            <div className="inline-flex items-center px-3 py-1 rounded-full bg-blue-600/10 border border-blue-600/20 text-blue-400 text-xs font-bold tracking-wider uppercase mb-6">
               NAIROBI'S TECH HUB 🇰🇪
             </div>
             
@@ -26,7 +26,7 @@ export const HeroSection: React.FC = () => {
             
             <div className="flex flex-col sm:flex-row gap-4">
               <Link href="/products">
-                <Button size="lg" className="bg-emerald-600 text-white hover:bg-emerald-700 font-bold px-8">
+                <Button size="lg" className="bg-blue-600 text-white hover:bg-blue-700 font-bold px-8">
                   Shop Now
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>

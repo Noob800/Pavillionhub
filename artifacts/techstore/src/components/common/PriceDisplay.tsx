@@ -40,7 +40,7 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
           <span className="text-zinc-400 line-through text-sm">
             {formatKES(compareAtPriceInKES)}
           </span>
-          <span className="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight">
+          <span className="bg-blue-50 text-blue-700 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight">
             -{discount}%
           </span>
         </>

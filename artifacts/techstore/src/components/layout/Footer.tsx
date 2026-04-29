@@ -9,7 +9,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-12 md:grid-cols-4">
           <div className="space-y-6">
             <Link href="/" className="text-xl font-bold tracking-tight">
-              PAVILLION<span className="text-emerald-500 font-black">HUB</span>
+              PAVILLION<span className="text-blue-500 font-black">HUB</span>
             </Link>
             <p className="text-sm text-zinc-400 leading-relaxed">
               Kenya's Premier Tech Destination. Authorized reseller of Dell, HP, Lenovo, Asus & more. Serving Nairobi and all of Kenya.
@@ -39,22 +39,22 @@ export function Footer() {
           <div>
             <h3 className="mb-6 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Shop</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/products?category=laptops" className="text-zinc-400 hover:text-emerald-500 transition-colors">Laptops</Link></li>
-              <li><Link href="/products?category=desktops" className="text-zinc-400 hover:text-emerald-500 transition-colors">Desktops</Link></li>
-              <li><Link href="/products?category=accessories" className="text-zinc-400 hover:text-emerald-500 transition-colors">Accessories</Link></li>
-              <li><Link href="/products?category=components" className="text-zinc-400 hover:text-emerald-500 transition-colors">Components</Link></li>
-              <li><Link href="/deals" className="text-zinc-400 hover:text-emerald-500 transition-colors">Special Deals</Link></li>
+              <li><Link href="/products?category=laptops" className="text-zinc-400 hover:text-blue-400 transition-colors">Laptops</Link></li>
+              <li><Link href="/products?category=desktops" className="text-zinc-400 hover:text-blue-400 transition-colors">Desktops</Link></li>
+              <li><Link href="/products?category=accessories" className="text-zinc-400 hover:text-blue-400 transition-colors">Accessories</Link></li>
+              <li><Link href="/products?category=components" className="text-zinc-400 hover:text-blue-400 transition-colors">Components</Link></li>
+              <li><Link href="/deals" className="text-zinc-400 hover:text-blue-400 transition-colors">Special Deals</Link></li>
             </ul>
           </div>
 
           <div>
             <h3 className="mb-6 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Services</h3>
             <ul className="space-y-3 text-sm">
-              <li><Link href="/services/repairs" className="text-zinc-400 hover:text-emerald-500 transition-colors">Laptop Repair</Link></li>
-              <li><Link href="/services/upgrades" className="text-zinc-400 hover:text-emerald-500 transition-colors">SSD/RAM Upgrades</Link></li>
-              <li><Link href="/services/trade-in" className="text-zinc-400 hover:text-emerald-500 transition-colors">Trade-In Program</Link></li>
-              <li><Link href="/services/business" className="text-zinc-400 hover:text-emerald-500 transition-colors">Business Procurement</Link></li>
-              <li><Link href="/services/business" className="text-zinc-400 hover:text-emerald-500 transition-colors">Service Quotation</Link></li>
+              <li><Link href="/services/repairs" className="text-zinc-400 hover:text-blue-400 transition-colors">Laptop Repair</Link></li>
+              <li><Link href="/services/upgrades" className="text-zinc-400 hover:text-blue-400 transition-colors">SSD/RAM Upgrades</Link></li>
+              <li><Link href="/services/trade-in" className="text-zinc-400 hover:text-blue-400 transition-colors">Trade-In Program</Link></li>
+              <li><Link href="/services/business" className="text-zinc-400 hover:text-blue-400 transition-colors">Business Procurement</Link></li>
+              <li><Link href="/services/business" className="text-zinc-400 hover:text-blue-400 transition-colors">Service Quotation</Link></li>
             </ul>
           </div>
 

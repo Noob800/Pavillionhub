@@ -18,7 +18,7 @@ export const FeaturedBanner: React.FC = () => {
               From the latest MacBook Pro to professional repair services. We are your complete technology destination in Westlands.
             </p>
             <Link href="/products">
-              <Button size="lg" className="bg-emerald-600 text-white hover:bg-emerald-700">
+              <Button size="lg" className="bg-blue-600 text-white hover:bg-blue-700">
                 Browse All Products
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>

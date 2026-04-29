@@ -69,7 +69,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
 
   return (
     <div className={cn(
-      "bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-zinc-300 transition-all group flex flex-col h-full",
+      "bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-blue-200 transition-all group flex flex-col h-full",
       className
     )}>
       {/* Image Area */}
@@ -94,7 +94,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
           </div>
           <div className="absolute top-3 right-3 flex flex-col gap-1">
             {product.isNew && (
-              <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto rounded">
+              <Badge className="bg-blue-600 hover:bg-blue-600 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto rounded">
                 NEW
               </Badge>
             )}
@@ -116,7 +116,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
         </div>
         
         <Link href={`/products/${product.id}`}>
-          <h3 className="text-base font-semibold text-zinc-900 line-clamp-2 hover:text-emerald-700 transition-colors cursor-pointer min-h-[52px]">
+          <h3 className="text-base font-semibold text-zinc-900 line-clamp-2 hover:text-blue-600 transition-colors cursor-pointer min-h-[52px]">
             {product.name}
           </h3>
         </Link>
@@ -152,7 +152,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             <AddToCartButton
               productId={product.id}
               className={cn(
-                "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm h-10 rounded-lg transition-colors",
+                "w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm h-10 rounded-lg transition-colors",
                 isOutOfStock && "bg-zinc-200 text-zinc-500 hover:bg-zinc-200 cursor-not-allowed"
               )}
               label={isOutOfStock ? "Out of Stock" : "Add to Cart"}

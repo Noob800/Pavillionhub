@@ -99,19 +99,19 @@ export function AISearchBar() {
                 <h3 className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-3">Our Services</h3>
                 <div className="space-y-1">
                   <button onClick={() => setLocation("/services/repairs")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Wrench className="h-4 w-4 text-emerald-600" />
+                    <Wrench className="h-4 w-4 text-blue-600" />
                     <span>Expert Repairs</span>
                   </button>
                   <button onClick={() => setLocation("/services/upgrades")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Zap className="h-4 w-4 text-emerald-600" />
+                    <Zap className="h-4 w-4 text-blue-600" />
                     <span>SSD & RAM Upgrades</span>
                   </button>
                   <button onClick={() => setLocation("/services/trade-in")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <ArrowLeftRight className="h-4 w-4 text-emerald-600" />
+                    <ArrowLeftRight className="h-4 w-4 text-blue-600" />
                     <span>Trade-In Program</span>
                   </button>
                   <button onClick={() => setLocation("/services/business")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Building2 className="h-4 w-4 text-emerald-600" />
+                    <Building2 className="h-4 w-4 text-blue-600" />
                     <span>Business Solutions</span>
                   </button>
                 </div>
@@ -129,7 +129,7 @@ export function AISearchBar() {
                     <span>Genuine Accessories</span>
                   </button>
                   <button onClick={() => setLocation("/deals")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors text-left">
-                    <span className="text-emerald-600 font-semibold">Today's Deals</span>
+                    <span className="text-blue-600 font-semibold">Today's Deals</span>
                   </button>
                 </div>
               </div>
