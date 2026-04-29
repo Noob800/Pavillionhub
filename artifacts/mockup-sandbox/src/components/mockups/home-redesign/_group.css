@@ -1,0 +1,31 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --p-font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --p-blue: #2563eb;
+  --p-blue-dark: #1d4ed8;
+  --p-blue-soft: #eff6ff;
+  --p-navy: #0F1F36;
+  --p-zinc-950: #09090b;
+  --p-zinc-900: #18181b;
+  --p-zinc-100: #f4f4f5;
+  --p-zinc-50: #fafafa;
+  --p-emerald: #047857;
+  --p-whatsapp: #25D366;
+  --p-radius: 1rem;
+}
+
+[data-pavillion-root],
+[data-pavillion-root] * {
+  font-family: var(--p-font);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+[data-pavillion-root] {
+  background: #ffffff;
+  color: #18181b;
+}
+
+[data-pavillion-root] .scrollbar-hide::-webkit-scrollbar { display: none; }
+[data-pavillion-root] .scrollbar-hide { scrollbar-width: none; -ms-overflow-style: none; }
