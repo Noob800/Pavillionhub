@@ -1,7 +1,7 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
-import { HeroCarousel } from '@/components/home/HeroCarousel';
+import { HeroSearch } from '@/components/home/HeroSearch';
 import { CategoryGrid } from '@/components/home/CategoryGrid';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { AIRecommendWidget } from '@/components/ai/AIRecommendWidget';
@@ -12,10 +12,10 @@ import { Truck, Wrench, ShieldCheck, RefreshCw, MessageCircle } from 'lucide-rea
 import { Skeleton } from '@/components/ui/skeleton';
 
 const TRUST_ITEMS = [
-  { icon: Truck,        title: "Free Nairobi Delivery", sub: "Orders over KES 50,000" },
-  { icon: Wrench,       title: "Same-Day Repairs",       sub: "Walk-in or book ahead" },
-  { icon: ShieldCheck,  title: "1-Year Warranty",        sub: "On all products" },
-  { icon: RefreshCw,    title: "Trade-In Programme",     sub: "Upgrade & save" },
+  { icon: Truck,         title: "Free Nairobi Delivery", sub: "Orders over KES 50,000" },
+  { icon: Wrench,        title: "Same-Day Repairs",      sub: "Walk-in or book ahead" },
+  { icon: ShieldCheck,   title: "1-Year Warranty",       sub: "On all products" },
+  { icon: RefreshCw,     title: "Trade-In Programme",    sub: "Upgrade & save" },
   { icon: MessageCircle, title: "WhatsApp Support",      sub: "0700 123 456" },
 ];
 
@@ -112,7 +112,7 @@ const ProductSection = ({
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <HeroCarousel />
+      <HeroSearch />
       <TrustBar />
       <CategoryGrid />
 

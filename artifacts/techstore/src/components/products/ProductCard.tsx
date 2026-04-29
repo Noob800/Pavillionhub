@@ -1,9 +1,8 @@
 import React from 'react';
 import { Link } from 'wouter';
-import { Badge } from '@/components/ui/badge';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
 import { AddToCartButton } from '@/components/common/AddToCartButton';
-import { ShieldCheck } from 'lucide-react';
+import { ShieldCheck, MessageCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 export interface Product {
@@ -66,6 +65,11 @@ const getKeySpecs = (specsJson: string | null): Spec[] => {
   } catch { return []; }
 };
 
+const handleWhatsAppChat = (productName: string) => {
+  const msg = encodeURIComponent(`Hi! I'm interested in the ${productName}. Can you tell me more?`);
+  window.open(`https://wa.me/254700123456?text=${msg}`, "_blank");
+};
+
 export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
   const isOutOfStock = product.stockQty <= 0;
   const hasSale = product.compareAtPrice && product.compareAtPrice > product.price;
@@ -91,7 +95,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             className="object-contain w-full h-full transition-transform duration-500 ease-out group-hover:scale-[1.06]"
           />
 
-          {/* Sale badge — top-left */}
+          {/* Sale badge */}
           {hasSale && (
             <div className="absolute top-2.5 left-2.5">
               <span className="bg-red-500 text-white text-[9px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-md">
@@ -100,15 +104,8 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             </div>
           )}
 
-          {/* New badge — top-right */}
-          {product.isNew && !hasSale && (
-            <div className="absolute top-2.5 right-2.5">
-              <span className="bg-blue-600 text-white text-[9px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-md">
-                NEW
-              </span>
-            </div>
-          )}
-          {product.isNew && hasSale && (
+          {/* New badge */}
+          {product.isNew && (
             <div className="absolute top-2.5 right-2.5">
               <span className="bg-blue-600 text-white text-[9px] font-extrabold uppercase tracking-wider px-2 py-1 rounded-md">
                 NEW
@@ -142,7 +139,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
           </h3>
         </Link>
 
-        {/* Spec rows — Saruk style, refined */}
+        {/* Spec rows */}
         {keySpecs.length > 0 && (
           <div className="rounded-lg bg-zinc-50 px-3 py-2 flex flex-col gap-1">
             {keySpecs.map((spec, i) => (
@@ -173,19 +170,31 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
             </div>
           )}
 
-          {/* Add to Cart */}
-          <AddToCartButton
-            productId={product.id}
-            className={cn(
-              "w-full font-semibold text-[13px] h-10 rounded-xl transition-all duration-200",
-              isOutOfStock
-                ? "bg-zinc-100 text-zinc-400 hover:bg-zinc-100 cursor-not-allowed border border-zinc-200"
-                : "bg-blue-600 hover:bg-blue-700 text-white shadow-sm hover:shadow-md"
-            )}
-            label={isOutOfStock ? "Out of Stock" : "Add to Cart"}
-            disabled={isOutOfStock}
-            showIcon={false}
-          />
+          {/* Add to Cart + Chat button row — matches TechMartKE */}
+          <div className="flex items-center gap-2">
+            {/* Chat / WhatsApp button */}
+            <button
+              onClick={() => handleWhatsAppChat(product.name)}
+              title="Chat about this product"
+              className="flex-shrink-0 w-10 h-10 rounded-full bg-[#25D366] hover:bg-[#1ebe5d] active:scale-95 text-white flex items-center justify-center transition-all duration-150 shadow-sm"
+            >
+              <MessageCircle className="h-4 w-4" strokeWidth={2.5} />
+            </button>
+
+            {/* Add to Cart */}
+            <AddToCartButton
+              productId={product.id}
+              className={cn(
+                "flex-1 font-semibold text-[13px] h-10 rounded-full transition-all duration-200",
+                isOutOfStock
+                  ? "bg-zinc-100 text-zinc-400 hover:bg-zinc-100 cursor-not-allowed border border-zinc-200"
+                  : "bg-zinc-900 hover:bg-zinc-700 text-white shadow-sm hover:shadow-md"
+              )}
+              label={isOutOfStock ? "Out of Stock" : "Add"}
+              disabled={isOutOfStock}
+              showIcon={true}
+            />
+          </div>
         </div>
       </div>
     </div>
