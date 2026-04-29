@@ -48,6 +48,16 @@ export function HeroSearch() {
 
         <div className="container relative z-10 mx-auto px-4 flex flex-col items-center text-center">
 
+          {/* Brand logo — full mark with PAVILLION wordmark */}
+          <img
+            src="/pavillion-logo-clean.png"
+            alt="Pavillion Hub"
+            width={180}
+            height={180}
+            className="h-28 md:h-36 w-auto object-contain mb-6 select-none drop-shadow-sm"
+            draggable={false}
+          />
+
           {/* Eyebrow */}
           <div className="flex items-center gap-2 bg-zinc-100 border border-zinc-200 rounded-full px-4 py-1.5 mb-6">
             <Sparkles className="h-3.5 w-3.5 text-blue-600" />

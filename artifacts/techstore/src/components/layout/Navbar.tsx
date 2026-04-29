@@ -205,16 +205,16 @@ export function Navbar() {
               </span>
             </Link>
 
-            <ServicesDropdown />
-
-            <Link href="/community">
+            <Link href="/services/repairs">
               <span className={cn(
                 "px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer block",
-                location === "/community" ? "text-zinc-900" : "text-zinc-700 hover:text-zinc-900"
+                location === "/services/repairs" ? "text-zinc-900" : "text-zinc-700 hover:text-zinc-900"
               )}>
-                Community
+                Repairs
               </span>
             </Link>
+
+            <ServicesDropdown />
           </nav>
 
           {/* ── Right cluster ─────────────────────────────── */}

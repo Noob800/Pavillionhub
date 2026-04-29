@@ -1,4 +1,4 @@
-import iconUrl from "/pavillion-icon.png";
+import iconUrl from "/pavillion-icon-clean.png";
 
 interface PavillionMarkProps {
   size?: number;
@@ -7,19 +7,16 @@ interface PavillionMarkProps {
 }
 
 /**
- * Official Pavillion Hub brand mark.
+ * Official Pavillion Hub brand mark — clean (background removed).
  *
  * Renders the stylized "P" logo: a navy circuit-board left side blending
- * into a teal/turquoise right side with a chat-bubble tail. Sourced from
- * the official brand asset (dark navy backdrop is part of the icon).
- *
- * - `size` controls the rendered px dimensions (square).
- * - `rounded` adds rounded corners (default: true) for an app-icon feel.
+ * into a teal/turquoise right side with a chat-bubble tail. Background
+ * has been transparency-stripped so the mark sits cleanly on any surface.
  */
 export function PavillionMark({
   size = 40,
   className = "",
-  rounded = true,
+  rounded = false,
 }: PavillionMarkProps) {
   return (
     <img
