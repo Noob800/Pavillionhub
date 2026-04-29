@@ -205,65 +205,70 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* ── AI Contextual Page Header ─────────────────────── */}
-      <div className="bg-zinc-950 border-b border-zinc-800">
-        <div className="container mx-auto px-4 py-7 md:py-10">
+      {/* ── Intro section (collapses on scroll) ─────────── */}
+      <div className="bg-zinc-950">
+        <div className="container mx-auto px-4 pt-4 pb-3 md:pt-5 md:pb-4">
           {/* Breadcrumb */}
-          <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-5">
+          <nav className="flex items-center gap-2 text-[11px] text-zinc-500 mb-2.5">
             <Link href="/" className="hover:text-zinc-300 transition-colors">Home</Link>
             <ChevronRight className="h-3 w-3" />
             <span className="text-zinc-300 font-medium capitalize">{currentCategoryName}</span>
           </nav>
 
-          {/* Title row */}
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
-            <div>
-              <p className="text-[11px] font-bold uppercase tracking-widest text-blue-400 mb-1.5 flex items-center gap-1.5">
+          {/* Title + eyebrow + count — compact single row */}
+          <div className="flex items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-widest text-blue-400 mb-1 flex items-center gap-1.5">
                 <Sparkles className="h-3 w-3" />
                 AI-Powered Discovery
               </p>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-white capitalize leading-tight">
+              <h1 className="text-2xl md:text-3xl font-extrabold text-white capitalize leading-tight truncate">
                 {qParam ? `Results for "${qParam}"` : currentCategoryName}
               </h1>
             </div>
             {productsData?.products && (
-              <div className="flex-shrink-0 bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2 text-center">
-                <p className="text-2xl font-extrabold text-white">{productsData.products.length}</p>
-                <p className="text-[11px] text-zinc-400 font-medium uppercase tracking-wider">Products</p>
+              <div className="flex-shrink-0 bg-zinc-800/80 border border-zinc-700 rounded-lg px-3 py-1.5 text-center">
+                <p className="text-lg md:text-xl font-extrabold text-white leading-none">{productsData.products.length}</p>
+                <p className="text-[9px] text-zinc-400 font-medium uppercase tracking-wider mt-0.5">Products</p>
               </div>
             )}
           </div>
+        </div>
 
-          {/* AI Search — prominent in header */}
-          <div className="max-w-2xl">
-            <AISearchBar
-              placeholder={categoryParam
-                ? `Search ${currentCategoryName}, compare specs, find deals…`
-                : "Describe what you need or search products…"}
-            />
-          </div>
+        {/* ── Sticky controls bar (search + chips) ──────── */}
+        <div className="sticky top-[66px] z-40 bg-zinc-950/95 backdrop-blur-md border-b border-zinc-800 shadow-lg shadow-black/40">
+          <div className="container mx-auto px-4 py-2.5 md:py-3 flex flex-col gap-2.5">
+            {/* AI Search */}
+            <div className="max-w-2xl w-full">
+              <AISearchBar
+                placeholder={categoryParam
+                  ? `Search ${currentCategoryName}, compare specs, find deals…`
+                  : "Describe what you need or search products…"}
+              />
+            </div>
 
-          {/* Quick category chips */}
-          <div className="flex flex-wrap gap-2 mt-4">
-            {[
-              { label: "All Products", href: "/products", active: !categoryParam },
-              { label: "Laptops", href: "/products?category=laptops", active: categoryParam === "laptops" },
-              { label: "Desktops", href: "/products?category=desktops", active: categoryParam === "desktops" },
-              { label: "Accessories", href: "/products?category=accessories", active: categoryParam === "accessories" },
-              { label: "Components", href: "/products?category=components", active: categoryParam === "components" },
-              { label: "🔥 Deals", href: "/deals", active: false },
-            ].map((chip) => (
-              <Link key={chip.label} href={chip.href}>
-                <span className={cn(
-                  "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer",
-                  chip.active
-                    ? "bg-blue-600 text-white"
-                    : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white border border-zinc-700"
-                )}>
-                  {chip.label}
-                </span>
-              </Link>
-            ))}
+            {/* Quick category chips */}
+            <div className="flex flex-nowrap md:flex-wrap gap-1.5 overflow-x-auto scrollbar-none -mx-1 px-1">
+              {[
+                { label: "All Products", href: "/products", active: !categoryParam },
+                { label: "Laptops", href: "/products?category=laptops", active: categoryParam === "laptops" },
+                { label: "Desktops", href: "/products?category=desktops", active: categoryParam === "desktops" },
+                { label: "Accessories", href: "/products?category=accessories", active: categoryParam === "accessories" },
+                { label: "Components", href: "/products?category=components", active: categoryParam === "components" },
+                { label: "🔥 Deals", href: "/deals", active: false },
+              ].map((chip) => (
+                <Link key={chip.label} href={chip.href}>
+                  <span className={cn(
+                    "inline-flex items-center whitespace-nowrap px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer",
+                    chip.active
+                      ? "bg-blue-600 text-white"
+                      : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white border border-zinc-700"
+                  )}>
+                    {chip.label}
+                  </span>
+                </Link>
+              ))}
+            </div>
           </div>
         </div>
       </div>
