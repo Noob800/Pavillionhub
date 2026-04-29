@@ -17,6 +17,12 @@ import ComparePage from "@/pages/compare";
 import SearchPage from "@/pages/search";
 import DealsPage from "@/pages/deals";
 
+// Service Pages
+import RepairsPage from "@/pages/services/repairs";
+import UpgradesPage from "@/pages/services/upgrades";
+import TradeInPage from "@/pages/services/trade-in";
+import BusinessPage from "@/pages/services/business";
+
 // Admin Pages
 import AdminDashboardPage from "@/pages/admin/dashboard";
 import AdminProductsPage from "@/pages/admin/products";
@@ -44,6 +50,12 @@ function Router() {
         <Route path="/search" component={SearchPage} />
         <Route path="/deals" component={DealsPage} />
         
+        {/* Service Routes */}
+        <Route path="/services/repairs" component={RepairsPage} />
+        <Route path="/services/upgrades" component={UpgradesPage} />
+        <Route path="/services/trade-in" component={TradeInPage} />
+        <Route path="/services/business" component={BusinessPage} />
+        
         {/* Admin Routes */}
         <Route path="/admin" component={AdminDashboardPage} />
         <Route path="/admin/products" component={AdminProductsPage} />
@@ -64,7 +76,7 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <ThemeProvider attribute="class" defaultTheme="dark">
+      <ThemeProvider attribute="class" defaultTheme="light">
         <TooltipProvider>
           <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
             <Router />

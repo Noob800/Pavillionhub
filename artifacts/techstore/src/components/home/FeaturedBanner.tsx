@@ -11,15 +11,15 @@ export const FeaturedBanner: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
           <div className="text-white">
             <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              MacBook Pro. <br />
-              Built for the extraordinary.
+              Pavillion Hub. <br />
+              Nairobi's Choice for Premium Tech.
             </h2>
             <p className="text-zinc-400 mb-8 max-w-md">
-              Experience the power of the M3 chip family. The most advanced chips ever built for a personal computer.
+              From the latest MacBook Pro to professional repair services. We are your complete technology destination in Westlands.
             </p>
-            <Link href="/products?category=laptops">
+            <Link href="/products">
               <Button size="lg" className="bg-emerald-600 text-white hover:bg-emerald-700">
-                Shop MacBook Pro
+                Browse All Products
                 <ArrowRight className="ml-2 h-4 w-4" />
               </Button>
             </Link>

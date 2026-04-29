@@ -1,10 +1,9 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useRoute, Link } from 'wouter';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { apiFetch } from '@/lib/api';
 import { Product } from '@/components/products/ProductCard';
 import { ProductGrid } from '@/components/products/ProductGrid';
-import { StarRating } from '@/components/common/StarRating';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
 import { AddToCartButton } from '@/components/common/AddToCartButton';
 import { Badge } from '@/components/ui/badge';
@@ -15,7 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Heart, Share2, Minus, Plus } from 'lucide-react';
+import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Share2, Minus, Plus, ArrowLeftRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface Review {
@@ -37,6 +36,14 @@ export default function ProductDetailPage() {
   const [customerName, setCustomerName] = useState('');
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
   const [quantity, setQuantity] = useState(1);
+  const [isInCompare, setIsInCompare] = useState(false);
+
+  useEffect(() => {
+    if (productId) {
+      const compareList = JSON.parse(localStorage.getItem('compare_products') || '[]');
+      setIsInCompare(compareList.includes(parseInt(productId)));
+    }
+  }, [productId]);
 
   const { data: product, isLoading: productLoading } = useQuery<Product>({
     queryKey: ['product', productId],
@@ -68,6 +75,28 @@ export default function ProductDetailPage() {
       setCustomerName('');
     },
   });
+
+  const toggleCompare = () => {
+    if (!productId) return;
+    const compareList = JSON.parse(localStorage.getItem('compare_products') || '[]');
+    const idNum = parseInt(productId);
+    
+    let newList;
+    if (compareList.includes(idNum)) {
+      newList = compareList.filter((id: number) => id !== idNum);
+      setIsInCompare(false);
+      toast({ title: "Removed from comparison" });
+    } else {
+      if (compareList.length >= 4) {
+        toast({ title: "Comparison limit reached", description: "You can compare up to 4 products.", variant: "destructive" });
+        return;
+      }
+      newList = [...compareList, idNum];
+      setIsInCompare(true);
+      toast({ title: "Added to comparison", description: "Product added to your comparison list." });
+    }
+    localStorage.setItem('compare_products', JSON.stringify(newList));
+  };
 
   if (productLoading) {
     return (
@@ -111,7 +140,7 @@ export default function ProductDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 mb-16">
           {/* Left Column: Image Gallery */}
           <div className="lg:col-span-7">
-            <div className="sticky top-[80px] space-y-4">
+            <div className="sticky top-[100px] space-y-4">
               <div className="aspect-square bg-zinc-50 rounded-2xl overflow-hidden border border-zinc-200 flex items-center justify-center p-8">
                 <img 
                   src={mainImage} 
@@ -145,24 +174,6 @@ export default function ProductDetailPage() {
                 {product.brand}
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-4 leading-tight">{product.name}</h1>
-              <div className="flex items-center gap-4 mb-6">
-                <div className="flex items-center gap-2">
-                  <StarRating rating={product.averageRating || 0} size={16} />
-                  <span className="text-sm font-medium text-zinc-500">
-                    {product.averageRating || 0} ({product.reviewCount} reviews)
-                  </span>
-                </div>
-                <Separator orientation="vertical" className="h-4" />
-                <button 
-                  onClick={() => {
-                    const el = document.getElementById('reviews-tab');
-                    el?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className="text-sm font-medium text-emerald-600 hover:underline"
-                >
-                  Write a review
-                </button>
-              </div>
               
               <div className="mb-8">
                 <PriceDisplay 
@@ -174,6 +185,20 @@ export default function ProductDetailPage() {
               </div>
 
               <Separator className="mb-8" />
+
+              {/* Trade-in CTA panel */}
+              <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm flex items-start gap-3">
+                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                  <ArrowLeftRight className="h-4 w-4 text-blue-600" />
+                </div>
+                <div>
+                  <div className="font-bold text-blue-900 mb-1">Have a device to trade in?</div>
+                  <p className="text-blue-700 mb-2">Get up to KES 30,000 off this purchase.</p>
+                  <Link href="/services/trade-in" className="text-blue-600 font-bold hover:underline inline-flex items-center gap-1">
+                    Check Trade-In Value <ChevronRight className="h-3 w-3" />
+                  </Link>
+                </div>
+              </div>
 
               {/* Key Specs */}
               {keySpecs.length > 0 && (
@@ -217,9 +242,16 @@ export default function ProductDetailPage() {
                   />
                 </div>
                 <div className="flex gap-3">
-                  <Button variant="outline" className="flex-1 h-12 border-zinc-200 hover:bg-zinc-50 font-semibold">
-                    <Heart className="h-4 w-4 mr-2" />
-                    Add to Wishlist
+                  <Button 
+                    variant="outline" 
+                    onClick={toggleCompare}
+                    className={cn(
+                      "flex-1 h-12 border-blue-200 font-semibold transition-colors",
+                      isInCompare ? "bg-blue-50 text-blue-600" : "text-blue-600 hover:bg-blue-50"
+                    )}
+                  >
+                    <ArrowLeftRight className="h-4 w-4 mr-2" />
+                    {isInCompare ? "In Comparison" : "+ Add to Compare"}
                   </Button>
                   <Button variant="outline" className="h-12 border-zinc-200 hover:bg-zinc-50 px-4">
                     <Share2 className="h-4 w-4" />
@@ -228,14 +260,14 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Trust Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-y border-zinc-100 mb-8">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-y border-zinc-100 mb-6">
                  <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
                       <Truck className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs font-bold text-zinc-900">Free Delivery</span>
-                      <span className="text-[10px] text-zinc-500">On all orders</span>
+                      <span className="text-[10px] text-zinc-500">Nairobi orders over KES 50k</span>
                     </div>
                  </div>
                  <div className="flex items-center gap-3">
@@ -243,8 +275,8 @@ export default function ProductDetailPage() {
                       <ShieldCheck className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-xs font-bold text-zinc-900">2 Year Warranty</span>
-                      <span className="text-[10px] text-zinc-500">Official support</span>
+                      <span className="text-xs font-bold text-zinc-900">1 Year Warranty</span>
+                      <span className="text-[10px] text-zinc-500">Official manufacturer</span>
                     </div>
                  </div>
                  <div className="flex items-center gap-3">
@@ -252,10 +284,16 @@ export default function ProductDetailPage() {
                       <Package className="h-5 w-5 text-emerald-600" />
                     </div>
                     <div className="flex flex-col">
-                      <span className="text-xs font-bold text-zinc-900">30-Day Returns</span>
-                      <span className="text-[10px] text-zinc-500">Easy exchange</span>
+                      <span className="text-xs font-bold text-zinc-900">30-Day Support</span>
+                      <span className="text-[10px] text-zinc-500">Satisfaction guarantee</span>
                     </div>
                  </div>
+              </div>
+              
+              <div className="mb-8">
+                <Link href="/services/repairs" className="text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5">
+                  Need help with setup? <span className="font-normal underline">Book a free setup session</span>
+                </Link>
               </div>
             </div>
           </div>
@@ -282,6 +320,12 @@ export default function ProductDetailPage() {
                 className="rounded-none border-b-2 border-transparent data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent px-8 py-4 text-sm font-bold uppercase tracking-wider text-zinc-500 data-[state=active]:text-zinc-900"
               >
                 Reviews ({reviews?.length || 0})
+              </TabsTrigger>
+              <TabsTrigger 
+                value="service" 
+                className="rounded-none border-b-2 border-transparent data-[state=active]:border-emerald-600 data-[state=active]:bg-transparent px-8 py-4 text-sm font-bold uppercase tracking-wider text-zinc-500 data-[state=active]:text-zinc-900"
+              >
+                Service & Warranty
               </TabsTrigger>
             </TabsList>
             <TabsContent value="description" className="mt-0 focus-visible:outline-none">
@@ -326,7 +370,6 @@ export default function ProductDetailPage() {
                             </div>
                           </div>
                         </div>
-                        <StarRating rating={review.rating} size={14} />
                       </div>
                       <p className="text-zinc-600 text-sm leading-relaxed">{review.comment}</p>
                     </div>
@@ -384,6 +427,38 @@ export default function ProductDetailPage() {
                       </Button>
                     </div>
                   </div>
+                </div>
+              </div>
+            </TabsContent>
+            <TabsContent value="service" className="mt-0 focus-visible:outline-none">
+              <div className="max-w-4xl space-y-8">
+                <div>
+                  <h3 className="text-lg font-bold text-zinc-900 mb-4">Manufacturer Warranty</h3>
+                  <p className="text-zinc-600 leading-relaxed mb-4">
+                    This product comes with a 1-year manufacturer warranty covering any defects in materials or workmanship under normal use. 
+                  </p>
+                  <ul className="list-disc list-inside text-zinc-600 space-y-2">
+                    <li>Authorized service center support across Kenya</li>
+                    <li>Original replacement parts</li>
+                    <li>Software assistance during the warranty period</li>
+                  </ul>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-zinc-900 mb-4">Pavillion Hub Satisfaction Guarantee</h3>
+                  <p className="text-zinc-600 leading-relaxed">
+                    At Pavillion Hub, we stand by our products. If you're not completely satisfied with your purchase, you can return it within 30 days for an exchange or refund (terms and conditions apply).
+                  </p>
+                </div>
+                <div>
+                  <h3 className="text-lg font-bold text-zinc-900 mb-4">Nairobi Service Center</h3>
+                  <p className="text-zinc-600 leading-relaxed mb-4">
+                    Our main service center is located in Westlands, Nairobi. We offer:
+                  </p>
+                  <ul className="list-disc list-inside text-zinc-600 space-y-2">
+                    <li>Free initial setup and data transfer</li>
+                    <li>Priority repair services for our customers</li>
+                    <li>Annual health checkups for your devices</li>
+                  </ul>
                 </div>
               </div>
             </TabsContent>

@@ -1,7 +1,15 @@
-# TechStore — Premium Tech Ecommerce
+# Pavillion Hub — Kenya's Premier Technology Marketplace
 
 ## Overview
-Full-stack premium ecommerce website for tech products (laptops, desktops, accessories, components). Features an AI sales assistant, full admin dashboard with POS, analytics, inventory management, and quotation system.
+Full-stack premium technology marketplace for the Kenyan market. Features laptops, desktops, accessories, components, plus service offerings: repairs, upgrades, trade-ins, and business procurement. Includes an AI Smart Search as the primary UX layer, full admin dashboard with POS, analytics, inventory management, and quotation system.
+
+## Brand Identity
+- **Name**: Pavillion Hub
+- **Tagline**: Kenya's Premier Tech Destination
+- **Logo**: PAVILLION (black bold) + HUB (emerald-600 font-black)
+- **Currency**: KES (Kenyan Shillings) — usdToKes() converts DB USD prices at ×130 rate
+- **Location**: Westlands, Nairobi, Kenya
+- **Colors**: White/Black foundation, Emerald-600 (CTAs/trust), Blue-600 (AI/brand/compare)
 
 ## Stack
 
@@ -28,63 +36,105 @@ Full-stack premium ecommerce website for tech products (laptops, desktops, acces
 lib/
   db/               — Drizzle ORM schema + PostgreSQL client
   api-spec/         — OpenAPI spec (openapi.yaml)
-  api-zod/          — Generated Zod schemas from OpenAPI
-  api-client-react/ — Generated TanStack Query hooks from OpenAPI
-  integrations-openai-ai-server/ — OpenAI server SDK wrapper
-  integrations-openai-ai-react/  — OpenAI React hooks (voice)
+  api-zod/          — Generated Zod schemas + React Query hooks (orval output)
 artifacts/
-  api-server/       — Express API server
-  techstore/        — React+Vite frontend
+  techstore/        — React+Vite storefront + admin
+  api-server/       — Express 5 REST API
 ```
 
-## Frontend Pages
-- `/` — Home (hero, categories, featured products, AI recommend widget)
-- `/products` — Products listing with filters, sorting, pagination
-- `/products/:id` — Product detail (gallery, specs, reviews, add to cart)
-- `/cart` — Shopping cart (promo codes, quantities)
-- `/checkout` — Checkout form + order placement
-- `/order-confirmation/:orderId` — Order confirmation
-- `/search` — Search results
-- `/compare` — Product comparison table
-- `/deals` — Deals/sales page with countdown timer
-- `/admin` — Admin dashboard (stats, recent orders)
-- `/admin/products` — Product management (CRUD)
-- `/admin/orders` — Order management
-- `/admin/customers` — Customer management
-- `/admin/inventory` — Inventory control
-- `/admin/quotations` — Quotation management
-- `/admin/promotions` — Promotion/discount management
-- `/admin/analytics` — Analytics with recharts
-- `/admin/pos` — Point of Sale system
+## Key Frontend Files
 
-## API Endpoints (base: /api)
-Products, categories, search, compare, cart, orders, customers, quotations, inventory, promotions, reviews, analytics, POS, AI chat/recommendations/quote-generation
+### Layout
+- `src/components/layout/Navbar.tsx` — 3-layer navbar: announcement bar + main (logo + AI search + icons) + dark category bar
+- `src/components/layout/Footer.tsx` — Dark footer with Kenyan contact info
+- `src/components/layout/Layout.tsx` — Wrapper
+- `src/components/ai/AISearchBar.tsx` — Intent-aware AI search (primary UX layer)
 
-## AI Routes
-- `POST /api/ai/chat` — AI sales assistant chat (GPT-5.4)
-- `POST /api/ai/recommend` — Product recommendations by use case + budget
-- `POST /api/ai/generate-quote` — Auto-generate quotation from conversation
+### Currency
+- `src/lib/currency.ts` — formatKES(), usdToKes() utilities
+- `src/components/common/PriceDisplay.tsx` — KES price display with discount %
 
-## Database Schema
-Tables: categories, products, customers, orders, quotations, cart_items, reviews, promotions, pos_sales, conversations, messages
+### Product Components
+- `src/components/products/ProductCard.tsx` — Clean card: NO ratings, spec chips, warranty + trade-in badges, KES pricing
+- `src/components/products/ProductGrid.tsx` — Responsive grid (2/3/4 cols)
 
-## Color Palette
-- Primary: black/white
-- Secondary (emerald): `142 71% 45%`
-- Accent (blue): `217 91% 60%`
-- Font: Inter
+### Pages
+- `src/pages/home.tsx` — Homepage with trust bar (Kenyan), categories, featured/new arrivals/bestsellers
+- `src/pages/products.tsx` — Left nav panel (TechMarke-style): categories, services, brands, KES price range
+- `src/pages/product-detail.tsx` — Trade-in CTA panel, compare button, KES pricing, Service & Warranty tab
+- `src/pages/compare.tsx` — Dell-style multi-product comparison table with spec matrix
+- `src/pages/services/repairs.tsx` — Repair booking + KES pricing + booking form
+- `src/pages/services/upgrades.tsx` — RAM/SSD/battery upgrade packages + booking
+- `src/pages/services/trade-in.tsx` — Trade-in estimator + 3-step guide
+- `src/pages/services/business.tsx` — Business procurement + RFQ form
 
-## Key Commands
+### Home Components
+- `src/components/home/HeroSection.tsx` — "Premium Tech, Kenyan Prices." split hero
+- `src/components/home/CategoryGrid.tsx` — Category grid with service cards (SERVICE badge)
+- `src/components/home/FeaturedBanner.tsx` — Mid-page promotional banner
+- `src/components/ai/AIRecommendWidget.tsx` — AI recommendation section (dark bg)
 
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks from OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- `pnpm --filter @workspace/db run push-force` — force push (resolves column conflicts)
-- `/home/runner/workspace/node_modules/.bin/tsx lib/db/seed.ts` — re-seed sample products
+## API Routes
 
-## Important Notes
-- `lib/api-zod/src/index.ts` must remain as `export * from "./generated/api"` ONLY (not types) — orval generates both and causes TS2308 duplicate export errors
-- Cart uses localStorage key `ts_session_id` for anonymous session persistence
-- API server runs on port 8080, frontend Vite on port 23741
-- Admin routes are currently unprotected (no auth)
-- OpenAI env vars auto-provisioned via Replit AI Integrations
+```
+GET  /api/products              — list with filters (category, brand, minPrice, maxPrice, sortBy, q)
+GET  /api/products/featured     — featured products
+GET  /api/products/new-arrivals — new arrivals
+GET  /api/products/bestsellers  — bestsellers
+GET  /api/products/:id          — product detail
+GET  /api/products/:id/related  — related products
+GET  /api/products/:id/reviews  — reviews
+POST /api/products/:id/reviews  — submit review
+GET  /api/categories            — all categories
+GET  /api/cart                  — get cart (session-based)
+POST /api/cart/add              — add to cart
+POST /api/orders                — place order
+GET  /api/orders/:id            — order detail
+POST /api/ai/recommend          — AI product recommendations
+POST /api/ai/chat               — AI chat
+POST /api/ai/quote              — AI quotation
+GET  /api/analytics/dashboard   — admin stats
+GET  /api/analytics/revenue     — revenue chart data
+GET  /api/analytics/top-products
+GET  /api/analytics/category-breakdown
+GET  /api/quotations            — admin quotations
+POST /api/quotations            — submit service booking/quotation
+GET  /api/inventory             — inventory
+GET  /api/promotions            — promotions
+GET  /api/customers             — customers
+GET  /api/pos/products          — POS product list
+```
+
+## Important Patterns
+
+### Cart
+- Session ID stored in localStorage key `ts_session_id`
+- API base: `${import.meta.env.BASE_URL}api`
+
+### Compare Feature
+- Product IDs stored in localStorage key `compare_products` (max 4)
+- Managed by product detail "+ Add to Compare" button
+- Compare page reads and fetches each product
+
+### KES Currency
+- DB prices are in USD; use `usdToKes(price)` to convert for display
+- `formatKES(amount)` formats as "KES 519,870" using en-KE locale
+
+### AI Smart Search Routing (AISearchBar)
+- repair/fix/broken → /services/repairs
+- trade-in/sell/exchange → /services/trade-in
+- compare/vs → /compare
+- upgrade/ram/ssd → /services/upgrades
+- business/procurement/bulk/quote → /services/business
+- default → /products?q=...
+
+### Admin
+- Routes unprotected at /admin/*
+- POS at /admin/pos
+
+## Known Notes
+- `lib/api-zod/src/index.ts` MUST remain as `export * from "./generated/api"` ONLY (orval duplicate exports)
+- API server port 8080, frontend Vite port 23741
+- Default theme: light (ThemeProvider defaultTheme="light" in App.tsx)
+- tsx binary: `/home/runner/workspace/node_modules/.bin/tsx`
+- Seed script: `lib/db/seed.ts`

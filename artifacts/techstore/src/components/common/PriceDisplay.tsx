@@ -2,6 +2,8 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 
+import { formatKES, usdToKes } from '@/lib/currency';
+
 interface PriceDisplayProps {
   price: number;
   compareAtPrice?: number | null;
@@ -15,12 +17,8 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
   className,
   size = 'md',
 }) => {
-  const formatPrice = (amount: number) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-    }).format(amount);
-  };
+  const priceInKES = usdToKes(price);
+  const compareAtPriceInKES = compareAtPrice ? usdToKes(compareAtPrice) : null;
 
   const discount = compareAtPrice
     ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
@@ -35,12 +33,12 @@ export const PriceDisplay: React.FC<PriceDisplayProps> = ({
   return (
     <div className={cn("flex items-center gap-2", className)}>
       <span className={cn("font-bold text-zinc-900", sizeClasses[size])}>
-        {formatPrice(price)}
+        {formatKES(priceInKES)}
       </span>
-      {compareAtPrice && compareAtPrice > price && (
+      {compareAtPriceInKES && compareAtPriceInKES > priceInKES && (
         <>
           <span className="text-zinc-400 line-through text-sm">
-            {formatPrice(compareAtPrice)}
+            {formatKES(compareAtPriceInKES)}
           </span>
           <span className="bg-emerald-100 text-emerald-700 text-[10px] px-1.5 py-0.5 rounded font-bold uppercase tracking-tight">
             -{discount}%

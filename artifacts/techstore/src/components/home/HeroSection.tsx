@@ -11,16 +11,17 @@ export const HeroSection: React.FC = () => {
           {/* Left Side */}
           <div className="lg:col-span-7 text-white">
             <div className="inline-flex items-center px-3 py-1 rounded-full bg-emerald-600/10 border border-emerald-600/20 text-emerald-500 text-xs font-bold tracking-wider uppercase mb-6">
-              NEW ARRIVALS 2024
+              NAIROBI'S TECH HUB 🇰🇪
             </div>
             
             <h1 className="text-5xl md:text-7xl font-bold tracking-tight leading-[1.1] mb-6">
-              The Future of Tech. <br />
-              Yours to Own.
+              Premium Tech, <br />
+              Kenyan Prices.
             </h1>
             
             <p className="text-lg md:text-xl text-zinc-400 mb-8 max-w-lg">
-              Experience the pinnacle of technology with our curated collection of high-performance gadgets and innovative electronics.
+              Laptops, repairs, upgrades, and trade-ins. <br />
+              Kenya's most trusted technology partner.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
@@ -30,9 +31,9 @@ export const HeroSection: React.FC = () => {
                   <ArrowRight className="ml-2 h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/deals">
+              <Link href="/services/repairs">
                 <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10 font-bold px-8">
-                  View Deals
+                  Book a Repair
                 </Button>
               </Link>
             </div>

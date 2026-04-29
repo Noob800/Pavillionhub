@@ -10,8 +10,10 @@ import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Filter, X, ChevronRight } from 'lucide-react';
+import { Filter, X, ChevronRight, Wrench, Zap, ArrowLeftRight, Building2 } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { formatKES } from '@/lib/currency';
+import { cn } from '@/lib/utils';
 
 interface Category {
   id: number;
@@ -26,7 +28,7 @@ export default function ProductsPage() {
   const categoryParam = searchParams.get('category') || '';
   const brandParam = searchParams.get('brand') || '';
   const minPriceParam = searchParams.get('minPrice') || '0';
-  const maxPriceParam = searchParams.get('maxPrice') || '5000';
+  const maxPriceParam = searchParams.get('maxPrice') || '500000';
   const sortByParam = searchParams.get('sortBy') || 'newest';
   const qParam = searchParams.get('q') || '';
 
@@ -72,27 +74,80 @@ export default function ProductsPage() {
   const activeFilters = [
     { key: 'category', value: categoryParam, label: `Category: ${categoryParam}` },
     { key: 'brand', value: brandParam, label: `Brand: ${brandParam}` },
-    { key: 'minPrice', value: minPriceParam !== '0' ? minPriceParam : '', label: `Min Price: $${minPriceParam}` },
-    { key: 'maxPrice', value: maxPriceParam !== '5000' ? maxPriceParam : '', label: `Max Price: $${maxPriceParam}` },
+    { key: 'minPrice', value: minPriceParam !== '0' ? minPriceParam : '', label: `Min: KES ${minPriceParam}` },
+    { key: 'maxPrice', value: maxPriceParam !== '500000' ? maxPriceParam : '', label: `Max: KES ${maxPriceParam}` },
     { key: 'q', value: qParam, label: `Search: ${qParam}` },
   ].filter(f => f.value);
 
   const FilterSidebar = () => (
     <div className="space-y-8 py-4">
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider mb-4">Categories</h3>
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Browse by Category</h3>
+        <div className="space-y-1">
+          <Link 
+            href="/products" 
+            className={cn(
+              "flex items-center text-sm px-3 py-2 rounded-lg -mx-3 transition-colors hover:text-blue-600 hover:bg-blue-50",
+              !categoryParam ? "bg-blue-50 text-blue-600 font-semibold" : "text-zinc-700"
+            )}
+          >
+            All Products
+          </Link>
+          {['Laptops', 'Desktops', 'Accessories', 'Components'].map((cat) => (
+            <Link 
+              key={cat}
+              href={`/products?category=${cat.toLowerCase()}`}
+              className={cn(
+                "flex items-center text-sm px-3 py-2 rounded-lg -mx-3 transition-colors hover:text-blue-600 hover:bg-blue-50",
+                categoryParam === cat.toLowerCase() ? "bg-blue-50 text-blue-600 font-semibold" : "text-zinc-700"
+              )}
+            >
+              {cat}
+            </Link>
+          ))}
+        </div>
+      </div>
+
+      <Separator className="bg-zinc-100" />
+
+      <div>
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Services</h3>
+        <div className="space-y-1">
+          <Link href="/services/repairs" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+            <Wrench className="h-4 w-4" />
+            Laptop Repair
+          </Link>
+          <Link href="/services/upgrades" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+            <Zap className="h-4 w-4" />
+            Upgrades
+          </Link>
+          <Link href="/services/trade-in" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+            <ArrowLeftRight className="h-4 w-4" />
+            Trade-In
+          </Link>
+          <Link href="/services/business" className="flex items-center gap-2 text-sm text-zinc-700 hover:text-emerald-600 hover:bg-emerald-50 px-3 py-2 rounded-lg -mx-3 transition-colors">
+            <Building2 className="h-4 w-4" />
+            Business Orders
+          </Link>
+        </div>
+      </div>
+
+      <Separator className="bg-zinc-100" />
+
+      <div>
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Shop by Brand</h3>
         <div className="space-y-3">
-          {categories?.map((cat) => (
-            <div key={cat.id} className="flex items-center space-x-2">
+          {['Apple', 'Dell', 'HP', 'Lenovo', 'Asus', 'Samsung'].map((brand) => (
+            <div key={brand} className="flex items-center space-x-2">
               <Checkbox 
-                id={`cat-${cat.id}`} 
-                checked={categoryParam === cat.slug}
+                id={`brand-${brand}`} 
+                checked={brandParam === brand}
                 onCheckedChange={(checked) => {
-                  updateFilters({ category: checked ? cat.slug : '' });
+                  updateFilters({ brand: checked ? brand : '' });
                 }}
               />
-              <Label htmlFor={`cat-${cat.id}`} className="text-sm font-medium leading-none cursor-pointer hover:text-emerald-600 transition-colors">
-                {cat.name}
+              <Label htmlFor={`brand-${brand}`} className="text-sm font-medium leading-none cursor-pointer hover:text-blue-600 transition-colors">
+                {brand}
               </Label>
             </div>
           ))}
@@ -102,31 +157,40 @@ export default function ProductsPage() {
       <Separator className="bg-zinc-100" />
 
       <div>
-        <h3 className="text-sm font-bold uppercase tracking-wider mb-4">Price Range</h3>
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Price Range (KES)</h3>
         <div className="space-y-6 px-2">
           <Slider
             defaultValue={[parseInt(minPriceParam), parseInt(maxPriceParam)]}
-            max={5000}
-            step={100}
+            max={500000}
+            step={1000}
             onValueCommit={(vals) => {
               updateFilters({ minPrice: vals[0].toString(), maxPrice: vals[1].toString() });
             }}
             className="py-4"
           />
-          <div className="flex items-center justify-between">
-            <div className="flex flex-col">
-              <span className="text-[10px] uppercase text-zinc-400 font-bold">Min</span>
-              <span className="text-sm font-semibold">${minPriceParam}</span>
-            </div>
-            <div className="flex flex-col text-right">
-              <span className="text-[10px] uppercase text-zinc-400 font-bold">Max</span>
-              <span className="text-sm font-semibold">${maxPriceParam}</span>
-            </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-sm font-semibold text-zinc-900">
+              {formatKES(parseInt(minPriceParam))} — {formatKES(parseInt(maxPriceParam))}
+            </span>
           </div>
         </div>
       </div>
 
       <Separator className="bg-zinc-100" />
+
+      <div>
+        <h3 className="text-xs uppercase tracking-widest text-zinc-400 font-semibold mb-4">Condition</h3>
+        <div className="space-y-3">
+          {['New', 'Refurbished', 'Open Box'].map((cond) => (
+            <div key={cond} className="flex items-center space-x-2">
+              <Checkbox id={`cond-${cond}`} />
+              <Label htmlFor={`cond-${cond}`} className="text-sm font-medium leading-none cursor-pointer hover:text-blue-600 transition-colors">
+                {cond}
+              </Label>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {activeFilters.length > 0 && (
         <Button variant="ghost" className="w-full text-zinc-500 hover:text-red-500 h-8 text-xs font-bold uppercase tracking-wider" onClick={clearFilters}>
@@ -146,11 +210,11 @@ export default function ProductsPage() {
           <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-4">
             <Link href="/" className="hover:text-emerald-600">Home</Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-zinc-900 font-medium">{currentCategoryName}</span>
+            <span className="text-zinc-900 font-medium capitalize">{currentCategoryName}</span>
           </nav>
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
-              <h1 className="text-3xl font-bold text-zinc-900 mb-2">
+              <h1 className="text-3xl font-bold text-zinc-900 mb-2 capitalize">
                 {qParam ? `Search: "${qParam}"` : currentCategoryName}
               </h1>
               <p className="text-sm text-zinc-500">
@@ -164,7 +228,7 @@ export default function ProductsPage() {
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-8">
           {/* Desktop Sidebar */}
-          <aside className="hidden md:block w-[240px] shrink-0 sticky top-[73px] h-[calc(100vh-100px)] overflow-y-auto pr-4">
+          <aside className="hidden md:block w-64 shrink-0 sticky top-[100px] h-[calc(100vh-120px)] overflow-y-auto bg-white border-r border-zinc-200 pr-6">
             <FilterSidebar />
           </aside>
 
@@ -177,10 +241,10 @@ export default function ProductsPage() {
                     <button
                       key={filter.key}
                       onClick={() => removeFilter(filter.key)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-white border border-zinc-200 rounded-full text-xs font-medium hover:border-emerald-500 hover:text-emerald-600 transition-colors group"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-100 rounded-full text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors group"
                     >
                       {filter.label}
-                      <X className="h-3 w-3 text-zinc-400 group-hover:text-emerald-600" />
+                      <X className="h-3 w-3 text-emerald-400 group-hover:text-emerald-600" />
                     </button>
                   ))}
                 </div>
@@ -225,7 +289,7 @@ export default function ProductsPage() {
             </div>
 
             {isLoading ? (
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-5">
                 {[...Array(8)].map((_, i) => (
                   <div key={i} className="aspect-[3/4] bg-zinc-100 animate-pulse rounded-xl" />
                 ))}

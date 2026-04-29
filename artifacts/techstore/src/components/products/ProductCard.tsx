@@ -1,7 +1,6 @@
 import React from 'react';
 import { Link } from 'wouter';
 import { Badge } from '@/components/ui/badge';
-import { StarRating } from '@/components/common/StarRating';
 import { PriceDisplay } from '@/components/common/PriceDisplay';
 import { AddToCartButton } from '@/components/common/AddToCartButton';
 import { cn } from '@/lib/utils';
@@ -36,9 +35,22 @@ interface ProductCardProps {
   className?: string;
 }
 
+const getKeySpecs = (specsJson: string | null): string[] => {
+  if (!specsJson) return [];
+  try {
+    const specs = JSON.parse(specsJson);
+    const priority = ['Processor', 'CPU', 'RAM', 'Memory', 'Storage', 'SSD', 'Display', 'GPU', 'Graphics'];
+    return Object.entries(specs)
+      .filter(([k]) => priority.some(p => k.toLowerCase().includes(p.toLowerCase())))
+      .slice(0, 3)
+      .map(([_, v]) => `${v}`);
+  } catch { return []; }
+};
+
 export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) => {
   const isOutOfStock = product.stockQty <= 0;
   const hasSale = product.compareAtPrice && product.compareAtPrice > product.price;
+  const keySpecs = getKeySpecs(product.specs);
 
   return (
     <div className={cn(
@@ -96,26 +108,43 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
 
       {/* Content Area */}
       <div className="p-4 pb-5 flex flex-col flex-grow">
-        <div className="text-xs text-zinc-400 uppercase tracking-wider font-medium mb-1">
+        <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium mb-1">
           {product.brand}
         </div>
         
         <Link href={`/products/${product.id}`}>
-          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 mb-2 group-hover:text-emerald-600 transition-colors cursor-pointer min-h-[40px]">
+          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors cursor-pointer min-h-[40px]">
             {product.name}
           </h3>
         </Link>
 
-        <div className="flex items-center gap-1.5 mb-3">
-          <StarRating rating={product.averageRating || 0} size={12} />
-          <span className="text-[10px] text-zinc-400 font-medium">({product.reviewCount})</span>
-        </div>
+        {/* Spec Chips */}
+        {keySpecs.length > 0 && (
+          <div className="flex flex-wrap gap-1 mb-3">
+            {keySpecs.map((spec, i) => (
+              <span key={i} className="bg-zinc-100 text-zinc-600 text-[10px] rounded px-1.5 py-0.5">
+                {spec}
+              </span>
+            ))}
+          </div>
+        )}
 
         <div className="mt-auto">
           <PriceDisplay
             price={product.price}
             compareAtPrice={product.compareAtPrice}
           />
+          
+          {!isOutOfStock && (
+            <div className="flex gap-2 mt-3">
+              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] rounded-full px-2 py-0.5">
+                1yr Warranty
+              </span>
+              <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] rounded-full px-2 py-0.5">
+                Trade-In ↕
+              </span>
+            </div>
+          )}
         </div>
       </div>
     </div>

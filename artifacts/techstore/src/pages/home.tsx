@@ -7,17 +7,17 @@ import { AIRecommendWidget } from '@/components/ai/AIRecommendWidget';
 import { FeaturedBanner } from '@/components/home/FeaturedBanner';
 import { apiFetch } from '@/lib/api';
 import { Product } from '@/components/products/ProductCard';
-import { ShieldCheck, Truck, RotateCcw, Headphones } from 'lucide-react';
+import { ShieldCheck, Truck, Wrench, RefreshCw, Phone } from 'lucide-react';
 
 const TrustBar = () => (
   <section className="bg-zinc-50 border-y border-zinc-200 py-6">
     <div className="container mx-auto px-4">
       <div className="flex flex-wrap items-center justify-between gap-8 md:gap-4">
         {[
-          { icon: <Truck className="h-5 w-5" />, text: "Free Shipping Over $999" },
-          { icon: <ShieldCheck className="h-5 w-5" />, text: "Secure Payment" },
-          { icon: <RotateCcw className="h-5 w-5" />, text: "30-Day Returns" },
-          { icon: <Headphones className="h-5 w-5" />, text: "24/7 Support" },
+          { icon: <Truck className="h-5 w-5" />, text: "Free Nairobi Delivery (KES 50k+)" },
+          { icon: <Wrench className="h-5 w-5" />, text: "Same-Day Repairs" },
+          { icon: <RefreshCw className="h-5 w-5" />, text: "Trade-In Program" },
+          { icon: <Phone className="h-5 w-5" />, text: "WhatsApp Support" },
         ].map((item, index) => (
           <React.Fragment key={index}>
             <div className="flex items-center gap-3 text-zinc-600">
