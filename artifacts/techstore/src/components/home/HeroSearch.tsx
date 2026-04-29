@@ -50,7 +50,7 @@ export function HeroSearch() {
 
           {/* Brand logo — full mark with PAVILLION wordmark */}
           <img
-            src="/pavillion-logo-clean.png"
+            src="/pavillion-logo.png"
             alt="Pavillion Hub"
             width={180}
             height={180}

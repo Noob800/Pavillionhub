@@ -1,4 +1,4 @@
-import iconUrl from "/pavillion-icon-clean.png";
+import iconUrl from "/pavillion-icon.png";
 
 interface PavillionMarkProps {
   size?: number;
