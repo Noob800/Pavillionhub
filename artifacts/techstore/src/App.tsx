@@ -6,7 +6,7 @@ import { ThemeProvider } from "next-themes";
 import NotFound from "@/pages/not-found";
 import { Layout } from "@/components/layout/Layout";
 
-// Import all pages
+// Public pages
 import HomePage from "@/pages/home";
 import ProductsPage from "@/pages/products";
 import ProductDetailPage from "@/pages/product-detail";
@@ -18,13 +18,13 @@ import SearchPage from "@/pages/search";
 import DealsPage from "@/pages/deals";
 import SupportPage from "@/pages/support";
 
-// Service Pages
-import RepairsPage from "@/pages/services/repairs";
+// Service pages
+import RepairsServicePage from "@/pages/services/repairs";
 import UpgradesPage from "@/pages/services/upgrades";
-import TradeInPage from "@/pages/services/trade-in";
+import TradeInServicePage from "@/pages/services/trade-in";
 import BusinessPage from "@/pages/services/business";
 
-// Admin Pages
+// Admin — core
 import AdminDashboardPage from "@/pages/admin/dashboard";
 import AdminProductsPage from "@/pages/admin/products";
 import AdminOrdersPage from "@/pages/admin/orders";
@@ -35,12 +35,25 @@ import PosPage from "@/pages/admin/pos";
 import AdminPromotionsPage from "@/pages/admin/promotions";
 import AdminAnalyticsPage from "@/pages/admin/analytics";
 
-const queryClient = new QueryClient();
+// Admin — new ERP modules
+import AdminRepairsPage from "@/pages/admin/repairs";
+import AdminTradeInPage from "@/pages/admin/trade-in";
+import AdminMpesaPage from "@/pages/admin/mpesa";
+import AdminLeadsPage from "@/pages/admin/leads";
+import AdminProcurementPage from "@/pages/admin/procurement";
+import AdminWarrantiesPage from "@/pages/admin/warranties";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 30000, retry: 1 },
+  },
+});
 
 function Router() {
   return (
     <Layout>
       <Switch>
+        {/* Public */}
         <Route path="/" component={HomePage} />
         <Route path="/products" component={ProductsPage} />
         <Route path="/products/:id" component={ProductDetailPage} />
@@ -51,23 +64,37 @@ function Router() {
         <Route path="/search" component={SearchPage} />
         <Route path="/deals" component={DealsPage} />
         <Route path="/support" component={SupportPage} />
-        
-        {/* Service Routes */}
-        <Route path="/services/repairs" component={RepairsPage} />
+
+        {/* Service pages */}
+        <Route path="/services/repairs" component={RepairsServicePage} />
         <Route path="/services/upgrades" component={UpgradesPage} />
-        <Route path="/services/trade-in" component={TradeInPage} />
+        <Route path="/services/trade-in" component={TradeInServicePage} />
         <Route path="/services/business" component={BusinessPage} />
-        
-        {/* Admin Routes */}
+
+        {/* Admin — core ERP */}
         <Route path="/admin" component={AdminDashboardPage} />
-        <Route path="/admin/products" component={AdminProductsPage} />
+        <Route path="/admin/pos" component={PosPage} />
         <Route path="/admin/orders" component={AdminOrdersPage} />
         <Route path="/admin/customers" component={AdminCustomersPage} />
-        <Route path="/admin/inventory" component={AdminInventoryPage} />
         <Route path="/admin/quotations" component={AdminQuotationsPage} />
-        <Route path="/admin/pos" component={PosPage} />
-        <Route path="/admin/promotions" component={AdminPromotionsPage} />
         <Route path="/admin/analytics" component={AdminAnalyticsPage} />
+
+        {/* Admin — operations */}
+        <Route path="/admin/repairs" component={AdminRepairsPage} />
+        <Route path="/admin/trade-in" component={AdminTradeInPage} />
+        <Route path="/admin/leads" component={AdminLeadsPage} />
+        <Route path="/admin/warranties" component={AdminWarrantiesPage} />
+
+        {/* Admin — finance */}
+        <Route path="/admin/mpesa" component={AdminMpesaPage} />
+
+        {/* Admin — inventory & supply */}
+        <Route path="/admin/inventory" component={AdminInventoryPage} />
+        <Route path="/admin/procurement" component={AdminProcurementPage} />
+
+        {/* Admin — website */}
+        <Route path="/admin/products" component={AdminProductsPage} />
+        <Route path="/admin/promotions" component={AdminPromotionsPage} />
 
         <Route component={NotFound} />
       </Switch>

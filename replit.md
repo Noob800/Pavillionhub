@@ -1,7 +1,7 @@
 # Pavillion Hub — Kenya's Premier Technology Marketplace
 
 ## Overview
-Full-stack premium technology marketplace for the Kenyan market. Features laptops, desktops, accessories, components, plus service offerings: repairs, upgrades, trade-ins, and business procurement. Includes an AI Smart Search as the primary UX layer, full admin dashboard with POS, analytics, inventory management, and quotation system.
+Full-stack premium technology marketplace AND business ERP for the Kenyan market. Features laptops, desktops, accessories, components, plus service offerings: repairs, upgrades, trade-ins, and business procurement. Includes an AI Smart Search as the primary UX layer. The admin panel is a full custom ERP / Business Operating System covering M-Pesa payments, cash, walk-in, WhatsApp sales flows, repairs job tracking, trade-in programme, procurement, warranties, leads pipeline, enhanced POS, and full website/product management — all in one system.
 
 ## Brand Identity
 - **Name**: Pavillion Hub

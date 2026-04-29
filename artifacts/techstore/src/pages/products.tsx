@@ -36,7 +36,7 @@ const CATEGORY_ITEMS = [
 
 const BRANDS = ['Apple', 'Dell', 'HP', 'Lenovo', 'Asus', 'Samsung'] as const;
 
-/* ── Reusable collapsible section ───────────────────────────── */
+/* ── Collapsible section wrapper — must be at module level ── */
 function FilterSection({
   title,
   defaultOpen = true,
@@ -69,6 +69,160 @@ function FilterSection({
         <div className="pt-2">{children}</div>
       </CollapsibleContent>
     </Collapsible>
+  );
+}
+
+/* ── Filter sidebar props ── */
+interface FilterSidebarProps {
+  categoryParam: string;
+  brandParam: string;
+  minPriceParam: string;
+  maxPriceParam: string;
+  inStockParam: boolean;
+  activeFilters: { key: string; label: string }[];
+  updateFilters: (updates: Record<string, string>) => void;
+  clearFilters: () => void;
+}
+
+/* ── Filter sidebar — module-level component so hooks are stable ── */
+function FilterSidebar({
+  categoryParam,
+  brandParam,
+  minPriceParam,
+  maxPriceParam,
+  inStockParam,
+  activeFilters,
+  updateFilters,
+  clearFilters,
+}: FilterSidebarProps) {
+  return (
+    <div className="flex flex-col">
+      <div className="flex items-center justify-between pb-3 mb-1">
+        <h2 className="text-sm font-extrabold tracking-tight text-zinc-900 flex items-center gap-2">
+          <Filter className="h-3.5 w-3.5 text-blue-600" />
+          Filters
+        </h2>
+        {activeFilters.length > 0 && (
+          <button
+            onClick={clearFilters}
+            className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors"
+          >
+            Clear all
+          </button>
+        )}
+      </div>
+
+      <FilterSection title="Category" defaultOpen>
+        <div className="space-y-0.5">
+          {CATEGORY_ITEMS.map((cat) => {
+            const Icon = cat.icon;
+            const active = categoryParam === cat.slug;
+            return (
+              <button
+                key={cat.slug || 'all'}
+                onClick={() => updateFilters({ category: cat.slug })}
+                className={cn(
+                  "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors text-left",
+                  active ? "bg-blue-50 text-blue-700 font-semibold" : "text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
+                )}
+              >
+                <Icon className={cn("h-3.5 w-3.5 flex-shrink-0", active ? "text-blue-600" : "text-zinc-400")} />
+                {cat.name}
+              </button>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Brand" defaultOpen badge={brandParam ? 1 : undefined}>
+        <div className="space-y-1">
+          {BRANDS.map((brand) => {
+            const active = brandParam === brand;
+            return (
+              <label key={brand} className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-zinc-50 transition-colors">
+                <Checkbox
+                  id={`brand-${brand}`}
+                  checked={active}
+                  onCheckedChange={(checked) => updateFilters({ brand: checked ? brand : '' })}
+                  className="data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+                />
+                <Label
+                  htmlFor={`brand-${brand}`}
+                  className={cn("text-[13px] font-medium cursor-pointer flex-1", active ? "text-zinc-900 font-semibold" : "text-zinc-700")}
+                >
+                  {brand}
+                </Label>
+              </label>
+            );
+          })}
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Price (KES)" defaultOpen>
+        <div className="px-2 pt-3 pb-1">
+          <Slider
+            value={[parseInt(minPriceParam), parseInt(maxPriceParam)]}
+            max={500000}
+            step={1000}
+            minStepsBetweenThumbs={1}
+            onValueCommit={(vals) => {
+              updateFilters({
+                minPrice: vals[0] > 0 ? vals[0].toString() : '',
+                maxPrice: vals[1] < 500000 ? vals[1].toString() : '',
+              });
+            }}
+            className="py-3"
+          />
+          <div className="flex items-center justify-between mt-2 text-[12px]">
+            <div className="bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 font-semibold text-zinc-900">
+              {formatKES(parseInt(minPriceParam))}
+            </div>
+            <div className="text-zinc-300">—</div>
+            <div className="bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 font-semibold text-zinc-900">
+              {formatKES(parseInt(maxPriceParam))}
+            </div>
+          </div>
+        </div>
+      </FilterSection>
+
+      <FilterSection title="Availability" defaultOpen badge={inStockParam ? 1 : undefined}>
+        <label className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-zinc-50 transition-colors">
+          <Checkbox
+            id="instock"
+            checked={inStockParam}
+            onCheckedChange={(checked) => updateFilters({ inStock: checked ? '1' : '' })}
+            className="data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
+          />
+          <Label htmlFor="instock" className={cn("text-[13px] font-medium cursor-pointer flex-1", inStockParam ? "text-zinc-900 font-semibold" : "text-zinc-700")}>
+            In stock only
+          </Label>
+          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+        </label>
+      </FilterSection>
+
+      <FilterSection title="Services" defaultOpen={false}>
+        <div className="space-y-0.5">
+          {[
+            { href: '/services/repairs',  icon: Wrench,         label: 'Laptop Repair' },
+            { href: '/services/upgrades', icon: Zap,            label: 'SSD/RAM Upgrades' },
+            { href: '/services/trade-in', icon: ArrowLeftRight, label: 'Trade-In' },
+            { href: '/services/business', icon: Building2,      label: 'Business Orders' },
+          ].map((s) => {
+            const Icon = s.icon;
+            return (
+              <Link
+                key={s.href}
+                href={s.href}
+                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors"
+              >
+                <Icon className="h-3.5 w-3.5 text-zinc-400" />
+                {s.label}
+              </Link>
+            );
+          })}
+        </div>
+      </FilterSection>
+    </div>
   );
 }
 
@@ -114,7 +268,6 @@ export default function ProductsPage() {
   };
 
   const removeFilter = (key: string) => updateFilters({ [key]: '' });
-
   const clearFilters = () => setLocation('/products');
 
   const activeFilters = [
@@ -126,167 +279,23 @@ export default function ProductsPage() {
     inStockParam && { key: 'inStock', label: 'In stock only' },
   ].filter(Boolean) as { key: string; label: string }[];
 
-  const FilterSidebar = () => (
-    <div className="flex flex-col">
-      {/* Header with clear-all */}
-      <div className="flex items-center justify-between pb-3 mb-1">
-        <h2 className="text-sm font-extrabold tracking-tight text-zinc-900 flex items-center gap-2">
-          <Filter className="h-3.5 w-3.5 text-blue-600" />
-          Filters
-        </h2>
-        {activeFilters.length > 0 && (
-          <button
-            onClick={clearFilters}
-            className="text-[11px] font-semibold text-blue-600 hover:text-blue-700 transition-colors"
-          >
-            Clear all
-          </button>
-        )}
-      </div>
-
-      {/* Category */}
-      <FilterSection title="Category" defaultOpen>
-        <div className="space-y-0.5">
-          {CATEGORY_ITEMS.map((cat) => {
-            const Icon = cat.icon;
-            const active = categoryParam === cat.slug;
-            return (
-              <button
-                key={cat.slug || 'all'}
-                onClick={() => updateFilters({ category: cat.slug })}
-                className={cn(
-                  "w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium transition-colors text-left",
-                  active
-                    ? "bg-blue-50 text-blue-700 font-semibold"
-                    : "text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900"
-                )}
-              >
-                <Icon className={cn("h-3.5 w-3.5 flex-shrink-0", active ? "text-blue-600" : "text-zinc-400")} />
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
-      </FilterSection>
-
-      {/* Brand */}
-      <FilterSection title="Brand" defaultOpen badge={brandParam ? 1 : undefined}>
-        <div className="space-y-1">
-          {BRANDS.map((brand) => {
-            const active = brandParam === brand;
-            return (
-              <label
-                key={brand}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-zinc-50 transition-colors"
-              >
-                <Checkbox
-                  id={`brand-${brand}`}
-                  checked={active}
-                  onCheckedChange={(checked) => updateFilters({ brand: checked ? brand : '' })}
-                  className="data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
-                />
-                <Label
-                  htmlFor={`brand-${brand}`}
-                  className={cn(
-                    "text-[13px] font-medium cursor-pointer flex-1",
-                    active ? "text-zinc-900 font-semibold" : "text-zinc-700"
-                  )}
-                >
-                  {brand}
-                </Label>
-              </label>
-            );
-          })}
-        </div>
-      </FilterSection>
-
-      {/* Price range */}
-      <FilterSection title="Price (KES)" defaultOpen>
-        <div className="px-2 pt-3 pb-1">
-          <Slider
-            value={[parseInt(minPriceParam), parseInt(maxPriceParam)]}
-            max={500000}
-            step={1000}
-            minStepsBetweenThumbs={1}
-            onValueCommit={(vals) => {
-              updateFilters({
-                minPrice: vals[0] > 0 ? vals[0].toString() : '',
-                maxPrice: vals[1] < 500000 ? vals[1].toString() : '',
-              });
-            }}
-            className="py-3"
-          />
-          <div className="flex items-center justify-between mt-2 text-[12px]">
-            <div className="bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 font-semibold text-zinc-900">
-              {formatKES(parseInt(minPriceParam))}
-            </div>
-            <div className="text-zinc-300">—</div>
-            <div className="bg-zinc-50 border border-zinc-200 rounded-md px-2 py-1 font-semibold text-zinc-900">
-              {formatKES(parseInt(maxPriceParam))}
-            </div>
-          </div>
-        </div>
-      </FilterSection>
-
-      {/* Availability */}
-      <FilterSection title="Availability" defaultOpen badge={inStockParam ? 1 : undefined}>
-        <label className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer hover:bg-zinc-50 transition-colors">
-          <Checkbox
-            id="instock"
-            checked={inStockParam}
-            onCheckedChange={(checked) => updateFilters({ inStock: checked ? '1' : '' })}
-            className="data-[state=checked]:bg-blue-600 data-[state=checked]:border-blue-600"
-          />
-          <Label htmlFor="instock" className={cn(
-            "text-[13px] font-medium cursor-pointer flex-1",
-            inStockParam ? "text-zinc-900 font-semibold" : "text-zinc-700"
-          )}>
-            In stock only
-          </Label>
-          <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-        </label>
-      </FilterSection>
-
-      {/* Services (sub-nav) */}
-      <FilterSection title="Services" defaultOpen={false}>
-        <div className="space-y-0.5">
-          {[
-            { href: '/services/repairs',  icon: Wrench,         label: 'Laptop Repair' },
-            { href: '/services/upgrades', icon: Zap,            label: 'SSD/RAM Upgrades' },
-            { href: '/services/trade-in', icon: ArrowLeftRight, label: 'Trade-In' },
-            { href: '/services/business', icon: Building2,      label: 'Business Orders' },
-          ].map((s) => {
-            const Icon = s.icon;
-            return (
-              <Link
-                key={s.href}
-                href={s.href}
-                className="flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[13px] font-medium text-zinc-700 hover:bg-zinc-50 hover:text-zinc-900 transition-colors"
-              >
-                <Icon className="h-3.5 w-3.5 text-zinc-400" />
-                {s.label}
-              </Link>
-            );
-          })}
-        </div>
-      </FilterSection>
-    </div>
-  );
-
   const currentCategoryName = categories?.find(c => c.slug === categoryParam)?.name
     || CATEGORY_ITEMS.find(c => c.slug === categoryParam)?.name
     || 'All Products';
 
+  const sidebarProps: FilterSidebarProps = {
+    categoryParam, brandParam, minPriceParam, maxPriceParam,
+    inStockParam, activeFilters, updateFilters, clearFilters,
+  };
+
   return (
     <div className="min-h-screen bg-white">
-      {/* ── Page intro ────────────── */}
       <div className="container mx-auto px-4 pt-5 pb-3">
         <nav className="flex items-center gap-2 text-[11px] text-zinc-500 mb-2">
           <Link href="/" className="hover:text-zinc-900 transition-colors">Home</Link>
           <ChevronRight className="h-3 w-3" />
           <span className="text-zinc-900 font-medium capitalize">{currentCategoryName}</span>
         </nav>
-
         <div className="flex items-end justify-between gap-4">
           <h1 className="text-2xl md:text-3xl font-extrabold text-zinc-900 capitalize leading-tight truncate">
             {qParam ? `Results for "${qParam}"` : currentCategoryName}
@@ -299,14 +308,11 @@ export default function ProductsPage() {
         </div>
       </div>
 
-      {/* ── Sticky search bar ─────── */}
       <div className="sticky top-[66px] z-40 bg-white/95 backdrop-blur-md border-b border-zinc-200">
         <div className="container mx-auto px-4 py-3">
           <div className="max-w-2xl w-full">
             <AISearchBar
-              placeholder={categoryParam
-                ? `Search ${currentCategoryName}, compare specs, find deals…`
-                : "Describe what you need or search products…"}
+              placeholder={categoryParam ? `Search ${currentCategoryName}, compare specs, find deals…` : "Describe what you need or search products…"}
             />
           </div>
         </div>
@@ -314,22 +320,18 @@ export default function ProductsPage() {
 
       <div className="container mx-auto px-4 py-8">
         <div className="flex flex-col md:flex-row gap-8">
-          {/* Desktop Sidebar — modern, collapsible */}
           <aside className="hidden md:block w-[260px] shrink-0 sticky top-[120px] h-[calc(100vh-140px)] overflow-y-auto bg-white pr-2 -mr-2">
-            <div className="rounded-xl border border-zinc-100 bg-white p-4 shadow-[0_1px_0_rgba(0,0,0,0.02)]">
-              <FilterSidebar />
+            <div className="rounded-xl border border-zinc-100 bg-white p-4">
+              <FilterSidebar {...sidebarProps} />
             </div>
           </aside>
 
-          {/* Main Content */}
           <main className="flex-grow min-w-0">
             <div className="flex flex-col gap-4 mb-6">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex flex-wrap gap-2 items-center">
                   {activeFilters.length > 0 && (
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mr-1">
-                      Active:
-                    </span>
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mr-1">Active:</span>
                   )}
                   {activeFilters.map((filter) => (
                     <button
@@ -342,10 +344,7 @@ export default function ProductsPage() {
                     </button>
                   ))}
                   {activeFilters.length > 1 && (
-                    <button
-                      onClick={clearFilters}
-                      className="text-[11px] font-semibold text-zinc-500 hover:text-red-500 underline underline-offset-2"
-                    >
+                    <button onClick={clearFilters} className="text-[11px] font-semibold text-zinc-500 hover:text-red-500 underline underline-offset-2">
                       Clear all
                     </button>
                   )}
@@ -369,7 +368,7 @@ export default function ProductsPage() {
                         <SheetTitle>Filters</SheetTitle>
                       </SheetHeader>
                       <div className="mt-4">
-                        <FilterSidebar />
+                        <FilterSidebar {...sidebarProps} />
                       </div>
                     </SheetContent>
                   </Sheet>
@@ -401,20 +400,11 @@ export default function ProductsPage() {
             ) : productsData?.products && productsData.products.length > 0 ? (
               <>
                 <ProductGrid products={productsData.products} />
-
                 <div className="mt-12 flex items-center justify-center gap-2">
-                  <Button variant="outline" size="sm" className="border-zinc-200" disabled>
-                    Previous
-                  </Button>
-                  <Button variant="outline" size="sm" className="bg-blue-600 text-white border-blue-600 hover:bg-blue-700 hover:text-white">
-                    1
-                  </Button>
-                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">
-                    2
-                  </Button>
-                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">
-                    Next
-                  </Button>
+                  <Button variant="outline" size="sm" className="border-zinc-200" disabled>Previous</Button>
+                  <Button variant="outline" size="sm" className="bg-blue-600 text-white border-blue-600 hover:bg-blue-700 hover:text-white">1</Button>
+                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">2</Button>
+                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">Next</Button>
                 </div>
               </>
             ) : (
@@ -424,9 +414,7 @@ export default function ProductsPage() {
                 </div>
                 <h3 className="text-lg font-bold text-zinc-900 mb-1">No products match your filters</h3>
                 <p className="text-sm text-zinc-500 mb-4">Try removing a filter or broadening your price range.</p>
-                <Button onClick={clearFilters} variant="outline" className="border-zinc-200">
-                  Clear all filters
-                </Button>
+                <Button onClick={clearFilters} variant="outline" className="border-zinc-200">Clear all filters</Button>
               </div>
             )}
           </main>

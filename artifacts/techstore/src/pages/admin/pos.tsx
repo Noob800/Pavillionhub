@@ -2,266 +2,367 @@ import { AdminLayout } from "@/components/layout/AdminLayout";
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiFetch } from "@/lib/api";
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { 
-  Search, 
-  ShoppingCart, 
-  Trash2, 
-  Plus, 
-  Minus, 
-  CreditCard, 
-  Banknote, 
-  CheckCircle2,
-  Package
+import { Separator } from "@/components/ui/separator";
+import {
+  Search, ShoppingCart, Trash2, Plus, Minus,
+  CreditCard, Banknote, CheckCircle2, Package,
+  Smartphone, X, User, MessageCircle,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+
+type PaymentMethod = "cash" | "mpesa" | "card";
 
 interface CartItem {
   productId: number;
   name: string;
   price: number;
   quantity: number;
+  sku?: string;
 }
+
+function formatKES(v: number) { return `KES ${v.toLocaleString()}`; }
 
 export default function PosPage() {
   const [search, setSearch] = useState("");
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [paymentMethod, setPaymentMethod] = useState<"cash" | "card">("card");
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("cash");
   const [customerName, setCustomerName] = useState("");
+  const [customerPhone, setCustomerPhone] = useState("");
+  const [mpesaRef, setMpesaRef] = useState("");
+  const [cashTendered, setCashTendered] = useState("");
+  const [whatsappNote, setWhatsappNote] = useState("");
+  const [saleComplete, setSaleComplete] = useState<any>(null);
   const queryClient = useQueryClient();
 
   const { data: productsData, isLoading } = useQuery({
     queryKey: ["pos", "products", search],
-    queryFn: () => apiFetch<any>(`/pos/products?q=${search}`),
+    queryFn: () => apiFetch<any>(`/pos/products?q=${encodeURIComponent(search)}`),
+    enabled: search.length > 0 || !search,
   });
 
   const completeSaleMutation = useMutation({
     mutationFn: (data: any) => apiFetch("/pos/sale", { method: "POST", body: JSON.stringify(data) }),
-    onSuccess: () => {
-      toast.success("Sale completed successfully");
+    onSuccess: (data) => {
+      setSaleComplete(data);
       setCart([]);
       setCustomerName("");
+      setCustomerPhone("");
+      setMpesaRef("");
+      setCashTendered("");
+      setWhatsappNote("");
       queryClient.invalidateQueries({ queryKey: ["admin", "stats"] });
     },
+    onError: () => toast.error("Sale failed — check your connection"),
   });
 
   const addToCart = (product: any) => {
-    setCart((prev) => {
-      const existing = prev.find((item) => item.productId === product.id);
-      if (existing) {
-        return prev.map((item) =>
-          item.productId === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, { productId: product.id, name: product.name, price: product.price, quantity: 1 }];
+    setCart(prev => {
+      const existing = prev.find(i => i.productId === product.id);
+      if (existing) return prev.map(i => i.productId === product.id ? { ...i, quantity: i.quantity + 1 } : i);
+      return [...prev, { productId: product.id, name: product.name, price: parseFloat(product.price), quantity: 1, sku: product.sku }];
     });
   };
 
-  const updateQuantity = (productId: number, delta: number) => {
-    setCart((prev) =>
-      prev
-        .map((item) =>
-          item.productId === productId
-            ? { ...item, quantity: Math.max(0, item.quantity + delta) }
-            : item
-        )
-        .filter((item) => item.quantity > 0)
+  const updateQty = (productId: number, delta: number) => {
+    setCart(prev => prev
+      .map(i => i.productId === productId ? { ...i, quantity: Math.max(0, i.quantity + delta) } : i)
+      .filter(i => i.quantity > 0)
     );
   };
 
-  const total = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const removeFromCart = (productId: number) => setCart(prev => prev.filter(i => i.productId !== productId));
 
-  const handleCheckout = () => {
-    if (cart.length === 0) {
-      toast.error("Cart is empty");
-      return;
-    }
+  const subtotal = cart.reduce((s, i) => s + i.price * i.quantity, 0);
+  const cashChange = paymentMethod === "cash" && cashTendered ? parseFloat(cashTendered) - subtotal : 0;
+
+  const canComplete =
+    cart.length > 0 &&
+    (paymentMethod !== "mpesa" || mpesaRef.trim().length >= 5) &&
+    (paymentMethod !== "cash" || (cashTendered && parseFloat(cashTendered) >= subtotal));
+
+  const handleComplete = () => {
     completeSaleMutation.mutate({
-      items: cart.map(({ productId, quantity }) => ({ productId, quantity })),
+      items: cart.map(i => ({ productId: i.productId, quantity: i.quantity, unitPrice: i.price })),
       paymentMethod,
-      customerName: customerName || undefined,
+      mpesaRef: paymentMethod === "mpesa" ? mpesaRef : undefined,
+      cashTendered: paymentMethod === "cash" ? parseFloat(cashTendered) : undefined,
+      customerName: customerName || "Walk-in",
+      customerPhone: customerPhone || undefined,
+      whatsappNote: whatsappNote || undefined,
+      total: subtotal,
     });
   };
 
+  if (saleComplete) {
+    return (
+      <AdminLayout>
+        <div className="h-full flex items-center justify-center p-8">
+          <div className="bg-white rounded-2xl border border-zinc-200 shadow-lg p-10 max-w-md w-full text-center space-y-5">
+            <div className="inline-flex items-center justify-center h-16 w-16 rounded-full bg-emerald-50 mx-auto">
+              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
+            </div>
+            <div>
+              <h2 className="text-2xl font-extrabold text-zinc-900">Sale Complete!</h2>
+              <p className="text-zinc-500 text-sm mt-1">Transaction recorded successfully</p>
+            </div>
+            <div className="bg-zinc-50 rounded-xl p-5 text-left space-y-2">
+              <div className="flex justify-between text-sm">
+                <span className="text-zinc-500">Amount</span>
+                <span className="font-extrabold text-zinc-900">{formatKES(saleComplete.total ?? subtotal)}</span>
+              </div>
+              <div className="flex justify-between text-sm">
+                <span className="text-zinc-500">Payment</span>
+                <span className="font-semibold text-zinc-900 capitalize">{paymentMethod === "mpesa" ? "M-Pesa" : paymentMethod}</span>
+              </div>
+              {paymentMethod === "mpesa" && mpesaRef && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">M-Pesa Ref</span>
+                  <span className="font-mono font-bold text-green-700">{mpesaRef}</span>
+                </div>
+              )}
+              {paymentMethod === "cash" && cashChange > 0 && (
+                <div className="flex justify-between text-sm">
+                  <span className="text-zinc-500">Change</span>
+                  <span className="font-extrabold text-emerald-600">{formatKES(cashChange)}</span>
+                </div>
+              )}
+            </div>
+            <Button className="w-full bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setSaleComplete(null)}>
+              New Sale
+            </Button>
+          </div>
+        </div>
+      </AdminLayout>
+    );
+  }
+
   return (
     <AdminLayout>
-      <div className="flex h-[calc(100vh-120px)] gap-6">
-        {/* Product Selection */}
-        <div className="flex-1 flex flex-col gap-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search products by name or SKU..."
-              className="pl-10 h-12 text-lg"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+      <div className="flex h-[calc(100vh-60px)] lg:h-screen overflow-hidden">
+
+        {/* Left — product search */}
+        <div className="flex flex-col flex-1 min-w-0 border-r border-zinc-200 bg-white">
+          <div className="p-4 border-b border-zinc-100">
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-zinc-400" />
+              <Input
+                placeholder="Search products by name or SKU…"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                className="pl-10 h-11 text-base border-zinc-200"
+                autoFocus
+              />
+            </div>
           </div>
 
-          <ScrollArea className="flex-1 pr-4">
-            <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {isLoading ? (
-                Array.from({ length: 12 }).map((_, i) => (
-                  <Card key={i} className="animate-pulse">
-                    <div className="aspect-square bg-muted" />
-                    <CardContent className="p-3">
-                      <div className="h-4 bg-muted rounded w-3/4 mb-2" />
-                      <div className="h-4 bg-muted rounded w-1/4" />
-                    </CardContent>
-                  </Card>
-                ))
-              ) : (
-                productsData?.map((product: any) => (
-                  <Card 
-                    key={product.id} 
-                    className="cursor-pointer hover:border-primary transition-colors overflow-hidden group"
+          <ScrollArea className="flex-1">
+            <div className="p-4 grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+              {isLoading ? Array(8).fill(0).map((_, i) => (
+                <div key={i} className="aspect-square bg-zinc-100 animate-pulse rounded-xl" />
+              )) : (productsData?.products ?? []).map((product: any) => {
+                const inCart = cart.find(i => i.productId === product.id);
+                return (
+                  <button
+                    key={product.id}
                     onClick={() => addToCart(product)}
+                    className={cn(
+                      "flex flex-col gap-2 p-3 rounded-xl border text-left transition-all hover:shadow-md",
+                      inCart ? "border-blue-300 bg-blue-50" : "border-zinc-200 bg-white hover:border-blue-200"
+                    )}
                   >
-                    <div className="aspect-square bg-muted relative">
+                    <div className="aspect-square bg-zinc-100 rounded-lg overflow-hidden">
                       {product.imageUrl ? (
-                        <img src={product.imageUrl} alt="" className="object-cover w-full h-full" />
+                        <img src={product.imageUrl} alt={product.name} className="w-full h-full object-cover" />
                       ) : (
-                        <div className="w-full h-full flex items-center justify-center text-muted-foreground">
-                          <Package className="h-12 w-12" />
-                        </div>
+                        <div className="w-full h-full flex items-center justify-center"><Package className="h-6 w-6 text-zinc-300" /></div>
                       )}
-                      <div className="absolute inset-0 bg-primary/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                        <Plus className="h-10 w-10 text-primary" />
-                      </div>
                     </div>
-                    <CardContent className="p-3">
-                      <h4 className="font-medium text-sm line-clamp-2 h-10">{product.name}</h4>
-                      <div className="flex justify-between items-center mt-2">
-                        <span className="font-bold text-secondary">${product.price}</span>
-                        <Badge variant="outline" className="text-[10px]">{product.stockQty} in stock</Badge>
-                      </div>
-                    </CardContent>
-                  </Card>
-                ))
+                    <div>
+                      <p className="text-[12px] font-bold text-zinc-900 line-clamp-2 leading-tight">{product.name}</p>
+                      <p className="text-[13px] font-extrabold text-blue-600 mt-1">{formatKES(parseFloat(product.price))}</p>
+                      {product.stockQuantity <= 3 && (
+                        <p className="text-[10px] text-orange-600 font-semibold mt-0.5">Only {product.stockQuantity} left</p>
+                      )}
+                      {inCart && (
+                        <p className="text-[10px] text-blue-600 font-bold mt-0.5">× {inCart.quantity} in cart</p>
+                      )}
+                    </div>
+                  </button>
+                );
+              })}
+              {!isLoading && (productsData?.products ?? []).length === 0 && search && (
+                <div className="col-span-full text-center py-12 text-zinc-400 text-sm">No products found for "{search}"</div>
+              )}
+              {!isLoading && !search && (
+                <div className="col-span-full text-center py-8 text-zinc-400 text-sm">
+                  <Search className="h-8 w-8 mx-auto mb-2 text-zinc-200" />
+                  Start typing to search products
+                </div>
               )}
             </div>
           </ScrollArea>
         </div>
 
-        {/* Cart & Checkout */}
-        <div className="w-[400px] flex flex-col gap-4">
-          <Card className="flex-1 flex flex-col overflow-hidden">
-            <CardHeader className="bg-muted/50 pb-4">
-              <div className="flex justify-between items-center">
-                <CardTitle className="flex items-center gap-2">
-                  <ShoppingCart className="h-5 w-5" /> Current Sale
-                </CardTitle>
-                <Badge variant="secondary">{cart.reduce((s, i) => s + i.quantity, 0)} items</Badge>
+        {/* Right — cart & payment */}
+        <div className="w-[340px] lg:w-[380px] flex-shrink-0 flex flex-col bg-zinc-950 text-white">
+
+          {/* Cart header */}
+          <div className="flex items-center gap-2 px-5 py-4 border-b border-zinc-800">
+            <ShoppingCart className="h-5 w-5 text-blue-400" />
+            <h2 className="font-bold text-white">Current Sale</h2>
+            <span className="ml-auto text-[12px] text-zinc-400">{cart.length} item{cart.length !== 1 ? "s" : ""}</span>
+          </div>
+
+          {/* Cart items */}
+          <ScrollArea className="flex-1">
+            {cart.length === 0 ? (
+              <div className="flex flex-col items-center justify-center h-32 text-zinc-600 text-sm gap-2">
+                <ShoppingCart className="h-8 w-8 text-zinc-700" />
+                Cart is empty
               </div>
-            </CardHeader>
-            <CardContent className="flex-1 p-0">
-              <ScrollArea className="h-[calc(100vh-500px)] px-6">
-                <div className="py-4 space-y-4">
-                  {cart.map((item) => (
-                    <div key={item.productId} className="flex justify-between gap-4">
-                      <div className="flex-1">
-                        <h5 className="text-sm font-medium line-clamp-1">{item.name}</h5>
-                        <p className="text-xs text-muted-foreground">${item.price} x {item.quantity}</p>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <Button 
-                          variant="outline" 
-                          size="icon" 
-                          className="h-7 w-7"
-                          onClick={() => updateQuantity(item.productId, -1)}
-                        >
-                          <Minus className="h-3 w-3" />
-                        </Button>
-                        <span className="text-sm font-medium w-4 text-center">{item.quantity}</span>
-                        <Button 
-                          variant="outline" 
-                          size="icon" 
-                          className="h-7 w-7"
-                          onClick={() => updateQuantity(item.productId, 1)}
-                        >
-                          <Plus className="h-3 w-3" />
-                        </Button>
-                        <Button 
-                          variant="ghost" 
-                          size="icon" 
-                          className="h-7 w-7 text-destructive"
-                          onClick={() => updateQuantity(item.productId, -item.quantity)}
-                        >
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
-                      </div>
+            ) : (
+              <div className="p-4 space-y-2">
+                {cart.map(item => (
+                  <div key={item.productId} className="flex items-center gap-3 bg-zinc-900 rounded-lg p-3">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-[13px] font-semibold text-white truncate">{item.name}</p>
+                      <p className="text-[12px] text-blue-400 font-bold">{formatKES(item.price)}</p>
                     </div>
-                  ))}
-                  {cart.length === 0 && (
-                    <div className="py-12 text-center text-muted-foreground">
-                      <ShoppingCart className="h-12 w-12 mx-auto mb-4 opacity-20" />
-                      <p>Cart is empty. Click on products to add them.</p>
+                    <div className="flex items-center gap-1.5 flex-shrink-0">
+                      <button onClick={() => updateQty(item.productId, -1)} className="h-6 w-6 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
+                        <Minus className="h-3 w-3" />
+                      </button>
+                      <span className="w-6 text-center text-[13px] font-bold text-white">{item.quantity}</span>
+                      <button onClick={() => updateQty(item.productId, 1)} className="h-6 w-6 rounded bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300">
+                        <Plus className="h-3 w-3" />
+                      </button>
+                      <button onClick={() => removeFromCart(item.productId)} className="h-6 w-6 rounded bg-red-900/50 hover:bg-red-900 flex items-center justify-center ml-1">
+                        <X className="h-3 w-3 text-red-400" />
+                      </button>
                     </div>
-                  )}
-                </div>
-              </ScrollArea>
-            </CardContent>
-            
-            <div className="p-6 bg-muted/30 border-t space-y-4">
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Customer (Optional)</label>
-                <Input 
-                  placeholder="Customer Name" 
-                  value={customerName} 
-                  onChange={(e) => setCustomerName(e.target.value)} 
-                />
+                  </div>
+                ))}
               </div>
+            )}
+          </ScrollArea>
 
-              <div className="space-y-2">
-                <label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Payment Method</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <Button 
-                    variant={paymentMethod === 'card' ? 'default' : 'outline'} 
-                    className="gap-2"
-                    onClick={() => setPaymentMethod('card')}
-                  >
-                    <CreditCard className="h-4 w-4" /> Card
-                  </Button>
-                  <Button 
-                    variant={paymentMethod === 'cash' ? 'default' : 'outline'} 
-                    className="gap-2"
-                    onClick={() => setPaymentMethod('cash')}
-                  >
-                    <Banknote className="h-4 w-4" /> Cash
-                  </Button>
-                </div>
-              </div>
-
-              <Separator />
-
-              <div className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-muted-foreground">Subtotal</span>
-                  <span>${total.toFixed(2)}</span>
-                </div>
-                <div className="flex justify-between text-lg font-bold">
-                  <span>Total</span>
-                  <span className="text-secondary">${total.toFixed(2)}</span>
-                </div>
-              </div>
-
-              <Button 
-                className="w-full h-12 text-lg font-bold gap-2" 
-                size="lg"
-                disabled={cart.length === 0 || completeSaleMutation.isPending}
-                onClick={handleCheckout}
-              >
-                <CheckCircle2 className="h-5 w-5" /> Complete Sale
-              </Button>
+          {/* Total */}
+          <div className="border-t border-zinc-800 px-5 py-3">
+            <div className="flex justify-between items-center">
+              <span className="text-zinc-400 text-sm">Subtotal</span>
+              <span className="text-2xl font-extrabold text-white">{formatKES(subtotal)}</span>
             </div>
-          </Card>
+          </div>
+
+          {/* Customer info */}
+          <div className="border-t border-zinc-800 px-5 py-3 space-y-2">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1.5"><User className="h-3 w-3" /> Customer (optional)</p>
+            <div className="grid grid-cols-2 gap-2">
+              <Input value={customerName} onChange={e => setCustomerName(e.target.value)} placeholder="Name" className="h-8 text-[13px] bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600" />
+              <Input value={customerPhone} onChange={e => setCustomerPhone(e.target.value)} placeholder="07XX XXX XXX" className="h-8 text-[13px] bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600" />
+            </div>
+          </div>
+
+          {/* Payment method */}
+          <div className="border-t border-zinc-800 px-5 py-3">
+            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 mb-2">Payment Method</p>
+            <div className="grid grid-cols-3 gap-2">
+              {([
+                { key: "cash",  label: "Cash",   icon: Banknote,   color: "text-emerald-400" },
+                { key: "mpesa", label: "M-Pesa", icon: Smartphone, color: "text-green-400" },
+                { key: "card",  label: "Card",   icon: CreditCard, color: "text-blue-400" },
+              ] as const).map(({ key, label, icon: Icon, color }) => (
+                <button
+                  key={key}
+                  onClick={() => setPaymentMethod(key)}
+                  className={cn(
+                    "flex flex-col items-center gap-1 py-2.5 rounded-lg border text-[12px] font-semibold transition-all",
+                    paymentMethod === key
+                      ? "bg-blue-600 border-blue-500 text-white"
+                      : "bg-zinc-900 border-zinc-700 text-zinc-400 hover:border-zinc-500"
+                  )}
+                >
+                  <Icon className={cn("h-4 w-4", paymentMethod === key ? "text-white" : color)} />
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {/* M-Pesa ref */}
+            {paymentMethod === "mpesa" && (
+              <div className="mt-3 space-y-1">
+                <Label className="text-[11px] text-zinc-400">M-Pesa Reference *</Label>
+                <Input
+                  value={mpesaRef}
+                  onChange={e => setMpesaRef(e.target.value.toUpperCase())}
+                  placeholder="QHE7XXXXXXX"
+                  className="font-mono h-9 bg-zinc-900 border-zinc-700 text-green-400 placeholder:text-zinc-600 text-[13px]"
+                />
+                <p className="text-[11px] text-zinc-600">Enter the M-Pesa confirmation code</p>
+              </div>
+            )}
+
+            {/* Cash change calculator */}
+            {paymentMethod === "cash" && (
+              <div className="mt-3 space-y-1">
+                <Label className="text-[11px] text-zinc-400">Cash Tendered (KES) *</Label>
+                <Input
+                  type="number"
+                  value={cashTendered}
+                  onChange={e => setCashTendered(e.target.value)}
+                  placeholder={subtotal.toString()}
+                  className="h-9 bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600 text-[13px]"
+                />
+                {cashTendered && parseFloat(cashTendered) >= subtotal && (
+                  <div className="flex items-center justify-between bg-emerald-900/30 border border-emerald-800 rounded-lg px-3 py-2 mt-2">
+                    <span className="text-[12px] text-emerald-400">Change to give:</span>
+                    <span className="font-extrabold text-emerald-400">{formatKES(cashChange)}</span>
+                  </div>
+                )}
+                {cashTendered && parseFloat(cashTendered) < subtotal && (
+                  <div className="flex items-center justify-between bg-red-900/30 border border-red-800 rounded-lg px-3 py-2 mt-2">
+                    <span className="text-[12px] text-red-400">Still needed:</span>
+                    <span className="font-extrabold text-red-400">{formatKES(subtotal - parseFloat(cashTendered))}</span>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* WhatsApp note */}
+          <div className="border-t border-zinc-800 px-5 py-3">
+            <Label className="text-[10px] font-bold uppercase tracking-widest text-zinc-500 flex items-center gap-1.5 mb-2">
+              <MessageCircle className="h-3 w-3" /> WhatsApp Note (optional)
+            </Label>
+            <Input
+              value={whatsappNote}
+              onChange={e => setWhatsappNote(e.target.value)}
+              placeholder="e.g. delivery to Westlands, gift wrap…"
+              className="h-8 text-[12px] bg-zinc-900 border-zinc-700 text-white placeholder:text-zinc-600"
+            />
+          </div>
+
+          {/* Complete sale button */}
+          <div className="border-t border-zinc-800 p-4">
+            <Button
+              className="w-full h-12 text-base font-extrabold bg-blue-600 hover:bg-blue-500 text-white transition-colors"
+              disabled={!canComplete || completeSaleMutation.isPending || cart.length === 0}
+              onClick={handleComplete}
+            >
+              {completeSaleMutation.isPending ? "Processing…" : `Complete Sale · ${formatKES(subtotal)}`}
+            </Button>
+            {!canComplete && cart.length > 0 && paymentMethod === "mpesa" && !mpesaRef && (
+              <p className="text-[11px] text-center text-orange-400 mt-2">Enter M-Pesa reference to continue</p>
+            )}
+            {!canComplete && cart.length > 0 && paymentMethod === "cash" && (!cashTendered || parseFloat(cashTendered) < subtotal) && (
+              <p className="text-[11px] text-center text-orange-400 mt-2">Enter cash amount ≥ {formatKES(subtotal)}</p>
+            )}
+          </div>
         </div>
       </div>
     </AdminLayout>

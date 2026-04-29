@@ -13,6 +13,12 @@ import reviewsRouter from "./reviews";
 import analyticsRouter from "./analytics";
 import posRouter from "./pos";
 import aiRouter from "./ai";
+import repairsRouter from "./repairs";
+import tradeInsRouter from "./trade_ins";
+import mpesaRouter from "./mpesa";
+import leadsRouter from "./leads";
+import suppliersRouter from "./suppliers";
+import warrantiesRouter from "./warranties";
 
 const router: IRouter = Router();
 
@@ -30,5 +36,11 @@ router.use(reviewsRouter);
 router.use(analyticsRouter);
 router.use(posRouter);
 router.use(aiRouter);
+router.use(repairsRouter);
+router.use(tradeInsRouter);
+router.use(mpesaRouter);
+router.use(leadsRouter);
+router.use(suppliersRouter);
+router.use(warrantiesRouter);
 
 export default router;
