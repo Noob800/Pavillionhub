@@ -2,8 +2,9 @@ import { Link, useLocation } from "wouter";
 import {
   ShoppingCart, Menu, User, X,
   Wrench, Zap, ArrowLeftRight, Building2, HeadphonesIcon,
-  ChevronDown, Laptop, Monitor, Headphones, Cpu, LayoutGrid, Zap as BoltIcon,
+  ChevronDown, Laptop, Monitor, Headphones, Cpu, LayoutGrid,
 } from "lucide-react";
+import { PavillionMark } from "@/components/brand/PavillionMark";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useCartCount } from "@/lib/cart-store";
@@ -178,9 +179,7 @@ export function Navbar() {
 
           {/* ── Logo ──────────────────────────────────────── */}
           <Link href="/" className="flex items-center gap-2.5 flex-shrink-0 mr-2">
-            <div className="bg-zinc-900 rounded-xl w-9 h-9 flex items-center justify-center flex-shrink-0">
-              <BoltIcon className="h-5 w-5 text-white" fill="white" />
-            </div>
+            <PavillionMark size={38} />
             <span className="text-[17px] font-extrabold tracking-tight leading-none text-zinc-900 hidden sm:block">
               PAVILLION<span className="text-blue-600">HUB</span>
             </span>
@@ -250,9 +249,7 @@ export function Navbar() {
               </SheetTrigger>
               <SheetContent side="right" className="w-[300px] p-0 flex flex-col">
                 <div className="p-5 bg-zinc-950 flex-shrink-0 flex items-center gap-3">
-                  <div className="bg-white/10 rounded-xl w-9 h-9 flex items-center justify-center flex-shrink-0">
-                    <BoltIcon className="h-5 w-5 text-white" fill="white" />
-                  </div>
+                  <PavillionMark size={36} />
                   <div>
                     <SheetTitle className="text-left text-[16px] font-extrabold text-white tracking-tight p-0">
                       PAVILLION<span className="text-blue-400">HUB</span>

@@ -8,6 +8,7 @@ import { Link } from "wouter";
 import { apiFetch } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { formatKES } from "@/lib/currency";
+import { PavillionMark } from "@/components/brand/PavillionMark";
 
 /* ── Types ─────────────────────────────────────────────────── */
 interface Message {
@@ -41,13 +42,10 @@ const QUICK_ACTIONS = [
 
 /* ── Avatar component ─────────────────────────────────────── */
 function MrPAvatar({ size = "sm" }: { size?: "sm" | "md" | "lg" }) {
-  const sizes = { sm: "w-7 h-7 text-[11px]", md: "w-9 h-9 text-[13px]", lg: "w-14 h-14 text-[22px]" };
+  const px = { sm: 28, md: 36, lg: 56 };
   return (
-    <div className={cn(
-      "rounded-full bg-gradient-to-br from-blue-600 to-blue-800 flex items-center justify-center font-extrabold text-white flex-shrink-0 select-none shadow-sm",
-      sizes[size]
-    )}>
-      P
+    <div className="flex-shrink-0 select-none">
+      <PavillionMark size={px[size]} />
     </div>
   );
 }
