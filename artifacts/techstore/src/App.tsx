@@ -16,6 +16,7 @@ import OrderConfirmationPage from "@/pages/order-confirmation";
 import ComparePage from "@/pages/compare";
 import SearchPage from "@/pages/search";
 import DealsPage from "@/pages/deals";
+import SupportPage from "@/pages/support";
 
 // Service Pages
 import RepairsPage from "@/pages/services/repairs";
@@ -49,6 +50,7 @@ function Router() {
         <Route path="/compare" component={ComparePage} />
         <Route path="/search" component={SearchPage} />
         <Route path="/deals" component={DealsPage} />
+        <Route path="/support" component={SupportPage} />
         
         {/* Service Routes */}
         <Route path="/services/repairs" component={RepairsPage} />

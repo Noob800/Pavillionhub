@@ -35,15 +35,30 @@ interface ProductCardProps {
   className?: string;
 }
 
-const getKeySpecs = (specsJson: string | null): string[] => {
+interface Spec {
+  label: string;
+  value: string;
+}
+
+const getKeySpecs = (specsJson: string | null): Spec[] => {
   if (!specsJson) return [];
   try {
     const specs = JSON.parse(specsJson);
-    const priority = ['Processor', 'CPU', 'RAM', 'Memory', 'Storage', 'SSD', 'Display', 'GPU', 'Graphics'];
-    return Object.entries(specs)
-      .filter(([k]) => priority.some(p => k.toLowerCase().includes(p.toLowerCase())))
-      .slice(0, 3)
-      .map(([_, v]) => `${v}`);
+    const priorityMap: Record<string, string> = {
+      'processor': 'CPU', 'cpu': 'CPU', 'ram': 'RAM', 'memory': 'RAM',
+      'storage': 'SSD', 'ssd': 'SSD', 'display': 'Display', 'screen': 'Display',
+      'gpu': 'GPU', 'graphics': 'GPU',
+    };
+    const results: Spec[] = [];
+    for (const [k, v] of Object.entries(specs)) {
+      const lk = k.toLowerCase();
+      const label = Object.entries(priorityMap).find(([p]) => lk.includes(p))?.[1];
+      if (label && !results.find(r => r.label === label)) {
+        results.push({ label, value: String(v) });
+      }
+      if (results.length >= 3) break;
+    }
+    return results;
   } catch { return []; }
 };
 
@@ -54,32 +69,32 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
 
   return (
     <div className={cn(
-      "group relative flex flex-col h-full bg-white border border-zinc-200 rounded-xl overflow-hidden transition-all hover:shadow-lg hover:border-zinc-300",
+      "bg-white border border-zinc-200 rounded-2xl overflow-hidden hover:shadow-md hover:border-zinc-300 transition-all group flex flex-col h-full",
       className
     )}>
       {/* Image Area */}
       <Link href={`/products/${product.id}`}>
         <div className={cn(
-          "relative aspect-[4/3] bg-zinc-100 overflow-hidden p-4 flex items-center justify-center cursor-pointer",
+          "relative aspect-square bg-zinc-50 overflow-hidden p-6 flex items-center justify-center cursor-pointer",
           isOutOfStock && "grayscale"
         )}>
           <img
             src={product.imageUrl || 'https://via.placeholder.com/400x400?text=No+Image'}
             alt={product.name}
-            className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-105"
+            className="object-contain w-full h-full transition-transform duration-500 group-hover:scale-[1.04]"
           />
           
           {/* Badges */}
-          <div className="absolute top-2 left-2 flex flex-col gap-1">
+          <div className="absolute top-3 left-3 flex flex-col gap-1">
             {hasSale && (
-              <Badge className="bg-red-500 hover:bg-red-500 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto">
+              <Badge className="bg-red-500 hover:bg-red-500 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto rounded">
                 SALE
               </Badge>
             )}
           </div>
-          <div className="absolute top-2 right-2 flex flex-col gap-1">
+          <div className="absolute top-3 right-3 flex flex-col gap-1">
             {product.isNew && (
-              <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto">
+              <Badge className="bg-emerald-600 hover:bg-emerald-600 text-white text-[10px] font-bold border-none px-1.5 py-0.5 h-auto rounded">
                 NEW
               </Badge>
             )}
@@ -91,60 +106,60 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
               <span className="text-zinc-900 font-bold text-sm tracking-wider uppercase">Sold Out</span>
             </div>
           )}
-
-          {/* Quick Add to Cart Button Overlay */}
-          {!isOutOfStock && (
-            <div className="absolute bottom-0 left-0 right-0 translate-y-full group-hover:translate-y-0 transition-transform duration-300 z-10">
-              <AddToCartButton
-                productId={product.id}
-                className="w-full rounded-none bg-white/90 backdrop-blur-md text-emerald-600 hover:bg-white hover:text-emerald-700 border-t border-zinc-200 font-bold py-3 text-xs"
-                variant="ghost"
-                label="Add to Cart"
-              />
-            </div>
-          )}
         </div>
       </Link>
 
       {/* Content Area */}
-      <div className="p-4 pb-5 flex flex-col flex-grow">
-        <div className="text-[10px] text-zinc-400 uppercase tracking-wider font-medium mb-1">
+      <div className="p-4 flex flex-col flex-grow gap-2">
+        <div className="text-[10px] uppercase tracking-widest text-zinc-400 font-medium">
           {product.brand}
         </div>
         
         <Link href={`/products/${product.id}`}>
-          <h3 className="text-sm font-semibold text-zinc-900 line-clamp-2 mb-2 group-hover:text-blue-600 transition-colors cursor-pointer min-h-[40px]">
+          <h3 className="text-base font-semibold text-zinc-900 line-clamp-2 hover:text-emerald-700 transition-colors cursor-pointer min-h-[52px]">
             {product.name}
           </h3>
         </Link>
 
-        {/* Spec Chips */}
+        {/* Specs Section */}
         {keySpecs.length > 0 && (
-          <div className="flex flex-wrap gap-1 mb-3">
+          <div className="flex flex-col gap-0.5">
             {keySpecs.map((spec, i) => (
-              <span key={i} className="bg-zinc-100 text-zinc-600 text-[10px] rounded px-1.5 py-0.5">
-                {spec}
-              </span>
+              <div key={i} className="flex gap-1 text-xs">
+                <span className="text-zinc-500 font-medium w-10 flex-shrink-0">{spec.label}:</span>
+                <span className="text-zinc-700 line-clamp-1">{spec.value}</span>
+              </div>
             ))}
           </div>
         )}
 
-        <div className="mt-auto">
+        {/* Bottom Section */}
+        <div className="mt-auto pt-2">
           <PriceDisplay
             price={product.price}
             compareAtPrice={product.compareAtPrice}
+            size="lg"
+            className="flex-wrap items-baseline gap-x-2 gap-y-0"
           />
           
-          {!isOutOfStock && (
-            <div className="flex gap-2 mt-3">
-              <span className="bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] rounded-full px-2 py-0.5">
-                1yr Warranty
-              </span>
-              <span className="bg-blue-50 text-blue-700 border border-blue-200 text-[10px] rounded-full px-2 py-0.5">
-                Trade-In ↕
-              </span>
-            </div>
-          )}
+          <div className="flex flex-col gap-3 mt-3">
+            {!isOutOfStock && (
+              <div className="flex items-center text-emerald-700 text-[11px] font-medium">
+                <span className="mr-1">✓</span> 1yr Warranty
+              </div>
+            )}
+            
+            <AddToCartButton
+              productId={product.id}
+              className={cn(
+                "w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm h-10 rounded-lg transition-colors",
+                isOutOfStock && "bg-zinc-200 text-zinc-500 hover:bg-zinc-200 cursor-not-allowed"
+              )}
+              label={isOutOfStock ? "Out of Stock" : "Add to Cart"}
+              disabled={isOutOfStock}
+              showIcon={false}
+            />
+          </div>
         </div>
       </div>
     </div>

@@ -105,8 +105,8 @@ export function Footer() {
           </div>
           <div className="flex items-center gap-6">
             <span className="text-zinc-400">All prices in KES</span>
-            <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-            <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
+            <Link href="/support" className="hover:text-white transition-colors">Privacy Policy</Link>
+            <Link href="/support" className="hover:text-white transition-colors">Terms of Service</Link>
           </div>
         </div>
       </div>
