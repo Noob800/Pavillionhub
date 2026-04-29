@@ -241,21 +241,6 @@ export function MarketplaceSidebar() {
             </div>
           </div>
 
-          {/* Brand Strip */}
-          <div className="bg-white rounded-xl border border-zinc-200 p-4 flex items-center justify-between gap-4 overflow-x-auto scrollbar-hide">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-400 shrink-0">Official Partners</span>
-            <div className="h-4 w-px bg-zinc-200 shrink-0" />
-            <div className="flex items-center justify-around flex-1 min-w-[600px] opacity-60 grayscale font-bold text-xl text-zinc-800 tracking-tighter">
-              <span>APPLE</span>
-              <span>SAMSUNG</span>
-              <span>DELL</span>
-              <span>LENOVO</span>
-              <span>HP</span>
-              <span>ASUS</span>
-              <span>SONY</span>
-            </div>
-          </div>
-
           {/* Product Grids */}
           <ProductGrid title="Featured Products" products={MOCK_PRODUCTS.slice(0, 5)} />
           
