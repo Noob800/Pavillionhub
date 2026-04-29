@@ -1,11 +1,17 @@
 import { useState, useEffect, useRef } from "react";
-import { Search, Sparkles, X, Wrench, Zap, ArrowLeftRight, Building2 } from "lucide-react";
+import { Search, Sparkles, Wrench, Zap, ArrowLeftRight, Building2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { cn } from "@/lib/utils";
 
-export function AISearchBar() {
+interface AISearchBarProps {
+  onSearch?: () => void;
+  placeholder?: string;
+  className?: string;
+}
+
+export function AISearchBar({ onSearch, placeholder, className }: AISearchBarProps) {
   const [query, setQuery] = useState("");
   const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,7 +30,6 @@ export function AISearchBar() {
   const handleSubmit = (e?: React.FormEvent) => {
     e?.preventDefault();
     const q = query.toLowerCase();
-    
     if (q.includes("repair") || q.includes("fix") || q.includes("broken")) {
       setLocation(`/services/repairs?q=${encodeURIComponent(query)}`);
     } else if (q.includes("trade-in") || q.includes("sell")) {
@@ -39,6 +44,7 @@ export function AISearchBar() {
       setLocation(`/products?q=${encodeURIComponent(query)}`);
     }
     setIsFocused(false);
+    onSearch?.();
   };
 
   const quickChips = [
@@ -46,12 +52,12 @@ export function AISearchBar() {
     { label: "Screen Repair", q: "screen repair" },
     { label: "Trade in MacBook", q: "trade in macbook" },
     { label: "Compare laptops", q: "compare laptops" },
-    { label: "Business procurement", q: "business procurement" }
+    { label: "Business procurement", q: "business procurement" },
   ];
 
   return (
-    <div ref={containerRef} className="relative flex-1 max-w-2xl mx-8">
-      <form 
+    <div ref={containerRef} className={cn("relative flex-1", className)}>
+      <form
         onSubmit={handleSubmit}
         className={cn(
           "relative flex items-center transition-all duration-200 rounded-full overflow-hidden bg-zinc-100",
@@ -65,10 +71,10 @@ export function AISearchBar() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onFocus={() => setIsFocused(true)}
-          placeholder="Search laptops, book repairs, get a quote, trade in..."
-          className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-10 text-sm placeholder:text-zinc-500"
+          placeholder={placeholder ?? "Search laptops, book repairs, get a quote, trade in..."}
+          className="border-0 bg-transparent focus-visible:ring-0 focus-visible:ring-offset-0 h-10 text-sm placeholder:text-zinc-500 text-zinc-900"
         />
-        <Button 
+        <Button
           type="submit"
           className="bg-blue-600 hover:bg-blue-700 text-white rounded-full h-8 w-8 p-0 mr-1 flex-shrink-0"
         >
@@ -79,58 +85,59 @@ export function AISearchBar() {
       {isFocused && (
         <div className="absolute top-full left-0 right-0 mt-2 bg-white border border-zinc-200 rounded-2xl shadow-xl overflow-hidden z-[60] animate-in fade-in slide-in-from-top-2 duration-200">
           <div className="p-4">
-            <div className="flex flex-wrap gap-2 mb-6">
+            <div className="flex flex-wrap gap-2 mb-5">
               {quickChips.map((chip) => (
                 <button
                   key={chip.label}
-                  onClick={() => {
-                    setQuery(chip.q);
-                    handleSubmit();
-                  }}
-                  className="px-3 py-1.5 bg-zinc-100 hover:bg-zinc-200 text-zinc-700 text-xs rounded-full transition-colors"
+                  onClick={() => { setQuery(chip.q); handleSubmit(); }}
+                  className="px-3 py-1.5 bg-zinc-100 hover:bg-blue-50 hover:text-blue-700 text-zinc-700 text-xs rounded-full transition-colors font-medium"
                 >
                   {chip.label}
                 </button>
               ))}
             </div>
 
-            <div className="grid grid-cols-2 gap-8">
+            <div className="grid grid-cols-2 gap-6">
               <div>
                 <h3 className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-3">Our Services</h3>
-                <div className="space-y-1">
-                  <button onClick={() => setLocation("/services/repairs")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Wrench className="h-4 w-4 text-blue-600" />
-                    <span>Expert Repairs</span>
-                  </button>
-                  <button onClick={() => setLocation("/services/upgrades")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Zap className="h-4 w-4 text-blue-600" />
-                    <span>SSD & RAM Upgrades</span>
-                  </button>
-                  <button onClick={() => setLocation("/services/trade-in")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <ArrowLeftRight className="h-4 w-4 text-blue-600" />
-                    <span>Trade-In Program</span>
-                  </button>
-                  <button onClick={() => setLocation("/services/business")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors">
-                    <Building2 className="h-4 w-4 text-blue-600" />
-                    <span>Business Solutions</span>
-                  </button>
+                <div className="space-y-0.5">
+                  {[
+                    { icon: Wrench, label: "Expert Repairs", href: "/services/repairs" },
+                    { icon: Zap, label: "SSD & RAM Upgrades", href: "/services/upgrades" },
+                    { icon: ArrowLeftRight, label: "Trade-In Program", href: "/services/trade-in" },
+                    { icon: Building2, label: "Business Solutions", href: "/services/business" },
+                  ].map(({ icon: Icon, label, href }) => (
+                    <button
+                      key={label}
+                      onClick={() => { setLocation(href); setIsFocused(false); onSearch?.(); }}
+                      className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-700 transition-colors"
+                    >
+                      <Icon className="h-4 w-4 text-blue-600" />
+                      <span>{label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
               <div>
                 <h3 className="text-[10px] uppercase tracking-widest text-zinc-400 font-bold mb-3">Popular Categories</h3>
-                <div className="space-y-1">
-                  <button onClick={() => setLocation("/products?category=laptops")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors text-left">
-                    <span>High-Performance Laptops</span>
-                  </button>
-                  <button onClick={() => setLocation("/products?category=desktops")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors text-left">
-                    <span>Office & Gaming Desktops</span>
-                  </button>
-                  <button onClick={() => setLocation("/products?category=accessories")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors text-left">
-                    <span>Genuine Accessories</span>
-                  </button>
-                  <button onClick={() => setLocation("/deals")} className="flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm text-zinc-600 transition-colors text-left">
-                    <span className="text-blue-600 font-semibold">Today's Deals</span>
-                  </button>
+                <div className="space-y-0.5">
+                  {[
+                    { label: "High-Performance Laptops", href: "/products?category=laptops" },
+                    { label: "Office & Gaming Desktops", href: "/products?category=desktops" },
+                    { label: "Genuine Accessories", href: "/products?category=accessories" },
+                    { label: "🔥 Today's Deals", href: "/deals", accent: true },
+                  ].map(({ label, href, accent }) => (
+                    <button
+                      key={label}
+                      onClick={() => { setLocation(href); setIsFocused(false); onSearch?.(); }}
+                      className={cn(
+                        "flex items-center gap-3 w-full p-2 hover:bg-zinc-50 rounded-lg text-sm transition-colors text-left",
+                        accent ? "text-blue-600 font-semibold" : "text-zinc-700"
+                      )}
+                    >
+                      <span>{label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>

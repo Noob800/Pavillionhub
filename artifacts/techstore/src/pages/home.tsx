@@ -1,47 +1,27 @@
 import React from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
-import { HeroSection } from '@/components/home/HeroSection';
+import { HeroCarousel } from '@/components/home/HeroCarousel';
 import { CategoryGrid } from '@/components/home/CategoryGrid';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { AIRecommendWidget } from '@/components/ai/AIRecommendWidget';
 import { FeaturedBanner } from '@/components/home/FeaturedBanner';
 import { apiFetch } from '@/lib/api';
 import { Product } from '@/components/products/ProductCard';
-import { Truck, Wrench, RefreshCw, MessageCircle, ShieldCheck } from 'lucide-react';
+import { Truck, Wrench, ShieldCheck, RefreshCw, MessageCircle } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const TRUST_ITEMS = [
-  {
-    icon: Truck,
-    title: "Free Nairobi Delivery",
-    sub: "Orders over KES 50,000",
-  },
-  {
-    icon: Wrench,
-    title: "Same-Day Repairs",
-    sub: "Walk-in or book ahead",
-  },
-  {
-    icon: ShieldCheck,
-    title: "1-Year Warranty",
-    sub: "On all products",
-  },
-  {
-    icon: RefreshCw,
-    title: "Trade-In Programme",
-    sub: "Upgrade & save",
-  },
-  {
-    icon: MessageCircle,
-    title: "WhatsApp Support",
-    sub: "0700 123 456",
-  },
+  { icon: Truck,        title: "Free Nairobi Delivery", sub: "Orders over KES 50,000" },
+  { icon: Wrench,       title: "Same-Day Repairs",       sub: "Walk-in or book ahead" },
+  { icon: ShieldCheck,  title: "1-Year Warranty",        sub: "On all products" },
+  { icon: RefreshCw,    title: "Trade-In Programme",     sub: "Upgrade & save" },
+  { icon: MessageCircle, title: "WhatsApp Support",      sub: "0700 123 456" },
 ];
 
 const TrustBar = () => (
-  <section className="bg-white border-y border-zinc-100">
-    <div className="container mx-auto px-4 py-5">
+  <section className="bg-white border-b border-zinc-100">
+    <div className="container mx-auto px-4 py-4 md:py-5">
       <div className="flex items-center justify-between gap-4 overflow-x-auto scrollbar-hide">
         {TRUST_ITEMS.map((item, index) => {
           const Icon = item.icon;
@@ -53,7 +33,7 @@ const TrustBar = () => (
                 </div>
                 <div className="leading-tight">
                   <p className="text-[13px] font-bold text-zinc-900 whitespace-nowrap">{item.title}</p>
-                  <p className="text-[11px] text-zinc-400 whitespace-nowrap">{item.sub}</p>
+                  <p className="text-[11px] text-zinc-500 whitespace-nowrap">{item.sub}</p>
                 </div>
               </div>
               {index < TRUST_ITEMS.length - 1 && (
@@ -99,7 +79,7 @@ const ProductSection = ({
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-5">
             {[...Array(4)].map((_, i) => (
-              <Skeleton key={i} className="aspect-[4/5] rounded-2xl" />
+              <Skeleton key={i} className="aspect-square rounded-2xl" />
             ))}
           </div>
         </div>
@@ -132,10 +112,8 @@ const ProductSection = ({
 export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen">
-      <HeroSection />
-
+      <HeroCarousel />
       <TrustBar />
-
       <CategoryGrid />
 
       <ProductSection

@@ -4,13 +4,14 @@ import { useLocation, Link } from 'wouter';
 import { apiFetch } from '@/lib/api';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { Product } from '@/components/products/ProductCard';
+import { AISearchBar } from '@/components/ai/AISearchBar';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Button } from '@/components/ui/button';
-import { Filter, X, ChevronRight, Wrench, Zap, ArrowLeftRight, Building2 } from 'lucide-react';
+import { Filter, X, ChevronRight, Wrench, Zap, ArrowLeftRight, Building2, Sparkles } from 'lucide-react';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { formatKES } from '@/lib/currency';
 import { cn } from '@/lib/utils';
@@ -204,23 +205,65 @@ export default function ProductsPage() {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Page Header */}
-      <div className="bg-zinc-50 border-b border-zinc-200 py-8">
-        <div className="container mx-auto px-4">
-          <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-4">
-            <Link href="/" className="hover:text-emerald-600">Home</Link>
+      {/* ── AI Contextual Page Header ─────────────────────── */}
+      <div className="bg-zinc-950 border-b border-zinc-800">
+        <div className="container mx-auto px-4 py-7 md:py-10">
+          {/* Breadcrumb */}
+          <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-5">
+            <Link href="/" className="hover:text-zinc-300 transition-colors">Home</Link>
             <ChevronRight className="h-3 w-3" />
-            <span className="text-zinc-900 font-medium capitalize">{currentCategoryName}</span>
+            <span className="text-zinc-300 font-medium capitalize">{currentCategoryName}</span>
           </nav>
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+
+          {/* Title row */}
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-zinc-900 mb-2 capitalize">
-                {qParam ? `Search: "${qParam}"` : currentCategoryName}
-              </h1>
-              <p className="text-sm text-zinc-500">
-                Found {productsData?.products?.length || 0} products
+              <p className="text-[11px] font-bold uppercase tracking-widest text-blue-400 mb-1.5 flex items-center gap-1.5">
+                <Sparkles className="h-3 w-3" />
+                AI-Powered Discovery
               </p>
+              <h1 className="text-3xl md:text-4xl font-extrabold text-white capitalize leading-tight">
+                {qParam ? `Results for "${qParam}"` : currentCategoryName}
+              </h1>
             </div>
+            {productsData?.products && (
+              <div className="flex-shrink-0 bg-zinc-800 border border-zinc-700 rounded-xl px-4 py-2 text-center">
+                <p className="text-2xl font-extrabold text-white">{productsData.products.length}</p>
+                <p className="text-[11px] text-zinc-400 font-medium uppercase tracking-wider">Products</p>
+              </div>
+            )}
+          </div>
+
+          {/* AI Search — prominent in header */}
+          <div className="max-w-2xl">
+            <AISearchBar
+              placeholder={categoryParam
+                ? `Search ${currentCategoryName}, compare specs, find deals…`
+                : "Describe what you need or search products…"}
+            />
+          </div>
+
+          {/* Quick category chips */}
+          <div className="flex flex-wrap gap-2 mt-4">
+            {[
+              { label: "All Products", href: "/products", active: !categoryParam },
+              { label: "Laptops", href: "/products?category=laptops", active: categoryParam === "laptops" },
+              { label: "Desktops", href: "/products?category=desktops", active: categoryParam === "desktops" },
+              { label: "Accessories", href: "/products?category=accessories", active: categoryParam === "accessories" },
+              { label: "Components", href: "/products?category=components", active: categoryParam === "components" },
+              { label: "🔥 Deals", href: "/deals", active: false },
+            ].map((chip) => (
+              <Link key={chip.label} href={chip.href}>
+                <span className={cn(
+                  "inline-flex items-center px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer",
+                  chip.active
+                    ? "bg-blue-600 text-white"
+                    : "bg-zinc-800 text-zinc-300 hover:bg-zinc-700 hover:text-white border border-zinc-700"
+                )}>
+                  {chip.label}
+                </span>
+              </Link>
+            ))}
           </div>
         </div>
       </div>
@@ -241,10 +284,10 @@ export default function ProductsPage() {
                     <button
                       key={filter.key}
                       onClick={() => removeFilter(filter.key)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-emerald-50 border border-emerald-100 rounded-full text-xs font-medium text-emerald-700 hover:bg-emerald-100 transition-colors group"
+                      className="inline-flex items-center gap-1.5 px-3 py-1 bg-blue-50 border border-blue-100 rounded-full text-xs font-medium text-blue-700 hover:bg-blue-100 transition-colors group"
                     >
                       {filter.label}
-                      <X className="h-3 w-3 text-emerald-400 group-hover:text-emerald-600" />
+                      <X className="h-3 w-3 text-blue-400 group-hover:text-blue-600" />
                     </button>
                   ))}
                 </div>
@@ -303,13 +346,13 @@ export default function ProductsPage() {
                   <Button variant="outline" size="sm" className="border-zinc-200" disabled>
                     Previous
                   </Button>
-                  <Button variant="outline" size="sm" className="bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700 hover:text-white">
+                  <Button variant="outline" size="sm" className="bg-blue-600 text-white border-blue-600 hover:bg-blue-700 hover:text-white">
                     1
                   </Button>
-                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-emerald-600 hover:text-emerald-600">
+                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">
                     2
                   </Button>
-                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-emerald-600 hover:text-emerald-600">
+                  <Button variant="outline" size="sm" className="border-zinc-200 hover:border-blue-600 hover:text-blue-600">
                     Next
                   </Button>
                 </div>
