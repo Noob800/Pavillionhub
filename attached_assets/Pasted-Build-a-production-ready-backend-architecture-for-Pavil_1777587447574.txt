@@ -1,0 +1,62 @@
+Build a production-ready backend architecture for Pavillion Hub using Supabase, Vercel (max 12 serverless functions), and Cloudinary, ensuring a fast, scalable, and reliable serverless commerce system tightly integrated with the frontend.
+
+Use Supabase as the single source of truth for all business operations. Design a clean relational schema including: products, product_variants, inventory, customers (optional/guest-based), orders, order_items, payments (supporting M-Pesa, cash, mixed), POS transactions, quotations, repairs/services, and SEO metadata. All sales channels (website checkout, POS, WhatsApp-assisted sales, walk-in transactions) must write to the same unified order system with consistent structure to eliminate redundancy and maintain accurate real-time inventory and revenue tracking.
+
+Implement guest-first checkout (no customer authentication required) inspired by ladybeauty.co.ke. Users should be able to:
+– place orders using only phone number and name
+– choose payment method (manual M-Pesa, cash, or STK push when available)
+– receive an order reference
+– track order status using phone number + order ID (no login required)
+
+Remove all customer login/auth flows. Authentication should exist only for admin and staff with role-based access (admin, staff, technician, sales).
+
+Design the checkout flow to support:
+– manual M-Pesa payment (user enters transaction code after payment)
+– optional STK push trigger (when API is available via env config)
+– partial/mixed payments (e.g. deposit + balance)
+– order status lifecycle (pending → awaiting payment → confirmed → processing → completed → delivered)
+
+Fix and clean up the product view page:
+– remove any broken or irrelevant M-Pesa UI logic
+– properly integrate payment visibility (e.g. “Pay via M-Pesa”, “Pay on delivery”, “Request via WhatsApp”)
+– ensure consistency with backend payment logic
+
+Deploy using Next.js on Vercel with:
+– SSR for product and category pages
+– ISR for SEO pages and smart pages
+– API routes limited to ~12 optimized serverless functions (group logic intelligently: orders, payments, products, services, SEO, AI, etc.)
+– edge functions where beneficial (e.g. lightweight search or personalization)
+
+Optimize performance using:
+– caching strategies (ISR, edge caching)
+– efficient Supabase queries (indexed fields, minimal joins)
+– lazy loading and image optimization
+
+Integrate Cloudinary for all media:
+– store only URLs and metadata in Supabase
+– ensure responsive images, compression, CDN delivery
+
+Implement POS logic inside backend:
+– allow staff to create orders using same product data
+– support walk-in, WhatsApp, and assisted sales
+– update inventory in real time
+– log payment method and references
+
+Implement M-Pesa handling system:
+– store transaction code, amount, timestamp
+– allow manual reconciliation
+– prepare structure for future API/STK integration
+
+Create a clean .env structure (do not hardcode secrets). Include placeholders for:
+– Supabase URL and anon/service keys
+– Cloudinary credentials
+– M-Pesa API (future)
+– Vercel environment variables
+
+Ensure the entire architecture is:
+– modular and easy to extend
+– fault-tolerant (graceful failures on payments/orders)
+– consistent across all channels
+– optimized for speed and reliability
+
+The final system should feel like a single unified commerce engine, not separate systems stitched together.
