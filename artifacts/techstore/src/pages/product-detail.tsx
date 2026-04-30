@@ -14,8 +14,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { toast } from '@/hooks/use-toast';
-import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Share2, Minus, Plus, ArrowLeftRight } from 'lucide-react';
+import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Share2, Minus, Plus, ArrowLeftRight, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { formatKES, usdToKes } from '@/lib/currency';
 
 interface Review {
   id: number;
@@ -175,7 +176,7 @@ export default function ProductDetailPage() {
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-zinc-900 mb-4 leading-tight">{product.name}</h1>
               
-              <div className="mb-8">
+              <div className="mb-6">
                 <PriceDisplay 
                   price={product.price} 
                   compareAtPrice={product.compareAtPrice} 
@@ -184,11 +185,11 @@ export default function ProductDetailPage() {
                 />
               </div>
 
-              <Separator className="mb-8" />
+              <Separator className="mb-6" />
 
               {/* Key Specs */}
               {keySpecs.length > 0 && (
-                <div className="mb-8">
+                <div className="mb-6">
                   <h3 className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-4">Key Specifications</h3>
                   <div className="flex flex-wrap gap-2">
                     {keySpecs.map(([key, value]) => (
@@ -201,8 +202,66 @@ export default function ProductDetailPage() {
                 </div>
               )}
 
+              {/* Availability & Financing */}
+              <div className="flex flex-col gap-2.5 mb-6">
+                <div className="flex items-center gap-2 text-xs font-bold">
+                  <span
+                    className={cn(
+                      "w-2 h-2 rounded-full",
+                      product.stockQty > 5
+                        ? "bg-emerald-500"
+                        : product.stockQty > 0
+                          ? "bg-amber-500 animate-pulse"
+                          : "bg-red-500"
+                    )}
+                  />
+                  <span
+                    className={cn(
+                      product.stockQty > 5
+                        ? "text-emerald-700"
+                        : product.stockQty > 0
+                          ? "text-amber-700"
+                          : "text-red-600"
+                    )}
+                  >
+                    {product.stockQty > 5
+                      ? "In Stock · Ships within 24 hours"
+                      : product.stockQty > 0
+                        ? `Only ${product.stockQty} left — order soon`
+                        : "Currently sold out"}
+                  </span>
+                  {product.stockQty > 0 && (
+                    <>
+                      <span className="text-zinc-300">·</span>
+                      <span className="inline-flex items-center gap-1 text-zinc-500 font-semibold">
+                        <Zap className="h-3 w-3 text-amber-500" />
+                        Order in 4h for same-day dispatch
+                      </span>
+                    </>
+                  )}
+                </div>
+                {(() => {
+                  const priceKes = usdToKes(product.price);
+                  if (priceKes < 10000) return null;
+                  return (
+                    <div className="flex items-center gap-2 text-xs">
+                      <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-extrabold tracking-wide border border-emerald-100">
+                        M-PESA
+                      </span>
+                      <span className="text-zinc-600">
+                        From{' '}
+                        <span className="font-bold text-zinc-900">
+                          {formatKES(Math.ceil(priceKes / 6))}
+                        </span>
+                        /mo over 6 months · 0% interest
+                      </span>
+                    </div>
+                  );
+                })()}
+              </div>
+
               {/* Actions */}
-              <div className="space-y-4 mb-8">
+              <div className="space-y-4 mb-6">
                 <div className="flex items-center gap-4">
                   <div className="flex items-center border border-zinc-200 rounded-lg h-14 px-2">
                     <button 
@@ -246,7 +305,7 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Trust Row */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-6 border-y border-zinc-100 mb-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-5 border-y border-zinc-100 mb-4">
                  <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-emerald-50 flex items-center justify-center">
                       <Truck className="h-5 w-5 text-emerald-600" />
@@ -276,7 +335,7 @@ export default function ProductDetailPage() {
                  </div>
               </div>
               
-              <div className="mb-8">
+              <div className="mb-2">
                 <Link href="/services/repairs" className="text-sm font-bold text-emerald-600 hover:underline inline-flex items-center gap-1.5">
                   Need help with setup? <span className="font-normal underline">Book a free setup session</span>
                 </Link>
