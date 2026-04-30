@@ -133,6 +133,13 @@ router.post("/orders", async (req, res): Promise<void> => {
 
   const { items, couponCode, discount, ...rest } = parsed.data;
 
+  // Optional non-schema field — shipping cost in same currency as item prices.
+  // Read raw, validate, default to 0. Never trust client `total`.
+  const rawShipping = (req.body as { shippingCost?: unknown })?.shippingCost;
+  const shippingCost = typeof rawShipping === "number" && Number.isFinite(rawShipping) && rawShipping >= 0
+    ? rawShipping
+    : 0;
+
   const orderItems = await Promise.all(items.map(async (item) => {
     const [product] = await db.select().from(productsTable).where(eq(productsTable.id, item.productId));
     return {
@@ -146,7 +153,7 @@ router.post("/orders", async (req, res): Promise<void> => {
 
   const subtotal = orderItems.reduce((sum, i) => sum + i.subtotal, 0);
   const discountAmount = discount ?? 0;
-  const total = subtotal - discountAmount;
+  const total = subtotal - discountAmount + shippingCost;
 
   const [order] = await db.insert(ordersTable).values({
     orderNumber: generateOrderNumber(),

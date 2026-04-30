@@ -1,6 +1,6 @@
 import { Link, useLocation } from "wouter";
 import {
-  Menu, User, X, Search,
+  Menu, User, X, Package,
   Wrench, Zap, ArrowLeftRight, Building2, HeadphonesIcon,
   ChevronDown, Laptop, Monitor, Headphones, Cpu, LayoutGrid,
 } from "lucide-react";
@@ -228,7 +228,7 @@ export function Navbar() {
 
             {/* Track order — desktop quiet link */}
             <Link href="/track-order" className="hidden md:flex items-center gap-1.5 text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 transition-colors px-2">
-              <Search className="h-3.5 w-3.5" />
+              <Package className="h-3.5 w-3.5" />
               Track order
             </Link>
 
@@ -299,7 +299,7 @@ export function Navbar() {
 
                   <Link href="/track-order">
                     <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors hover:bg-zinc-50 text-zinc-700 mb-3">
-                      <Search className="h-4 w-4 text-blue-500" />
+                      <Package className="h-4 w-4 text-blue-500" />
                       Track an Order
                     </div>
                   </Link>

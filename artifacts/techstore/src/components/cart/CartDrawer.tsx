@@ -1,7 +1,7 @@
 import { useState, createContext, useContext, useCallback, useEffect, ReactNode } from "react";
 import { Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { ShoppingBag, X, Minus, Plus, Trash2, MessageCircle, ArrowRight, Search } from "lucide-react";
+import { ShoppingCart, X, Minus, Plus, Trash2, MessageCircle, ArrowRight, Package } from "lucide-react";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { apiFetch } from "@/lib/api";
 import { getSessionId, useCartStore } from "@/lib/cart-store";
@@ -110,7 +110,7 @@ function CartDrawer() {
         <div className="flex items-center justify-between px-5 py-4 border-b border-zinc-100 flex-shrink-0">
           <div className="flex items-center gap-2.5">
             <div className="bg-zinc-900 rounded-full p-2">
-              <ShoppingBag className="h-3.5 w-3.5 text-white" />
+              <ShoppingCart className="h-3.5 w-3.5 text-white" />
             </div>
             <SheetTitle className="text-[15px] font-bold text-zinc-900 leading-none p-0">
               Your Cart
@@ -166,7 +166,7 @@ function CartDrawer() {
           ) : items.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-full px-6 text-center gap-4">
               <div className="bg-zinc-50 rounded-full p-5">
-                <ShoppingBag className="h-7 w-7 text-zinc-300" strokeWidth={1.5} />
+                <ShoppingCart className="h-7 w-7 text-zinc-300" strokeWidth={1.5} />
               </div>
               <div>
                 <p className="text-[15px] font-bold text-zinc-900">Your cart is empty</p>
@@ -279,7 +279,7 @@ function CartDrawer() {
             <div className="px-5 pb-3 flex items-center justify-between text-[11px]">
               <Link href="/track-order" onClick={closeDrawer}>
                 <span className="text-zinc-500 hover:text-zinc-900 font-semibold inline-flex items-center gap-1 cursor-pointer">
-                  <Search className="h-3 w-3" /> Track an order
+                  <Package className="h-3 w-3" /> Track an order
                 </span>
               </Link>
               <button
@@ -308,7 +308,7 @@ export function CartButton({ className }: { className?: string }) {
       )}
       aria-label="Open cart"
     >
-      <ShoppingBag className="h-4 w-4" />
+      <ShoppingCart className="h-4 w-4" />
       <span className="hidden sm:inline">Cart</span>
       {count > 0 && (
         <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">

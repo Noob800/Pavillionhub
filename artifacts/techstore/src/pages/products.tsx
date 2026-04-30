@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocation, Link } from 'wouter';
+import { useSearch } from 'wouter/use-browser-location';
 import { apiFetch } from '@/lib/api';
 import { ProductGrid } from '@/components/products/ProductGrid';
 import { Product } from '@/components/products/ProductCard';
@@ -228,7 +229,10 @@ function FilterSidebar({
 
 export default function ProductsPage() {
   const [, setLocation] = useLocation();
-  const searchParams = new URLSearchParams(window.location.search);
+  // Subscribe reactively to query string — useLocation only fires on pathname changes,
+  // so without this the page wouldn't re-render when filters change /products?...
+  const searchString = useSearch();
+  const searchParams = new URLSearchParams(searchString);
 
   const categoryParam = searchParams.get('category') || '';
   const brandParam    = searchParams.get('brand') || '';
@@ -259,12 +263,13 @@ export default function ProductsPage() {
   });
 
   const updateFilters = (updates: Record<string, string>) => {
-    const newParams = new URLSearchParams(window.location.search);
+    const newParams = new URLSearchParams(searchString);
     Object.entries(updates).forEach(([key, value]) => {
       if (value) newParams.set(key, value);
       else newParams.delete(key);
     });
-    setLocation(`/products?${newParams.toString()}`);
+    const qs = newParams.toString();
+    setLocation(qs ? `/products?${qs}` : '/products');
   };
 
   const removeFilter = (key: string) => updateFilters({ [key]: '' });
