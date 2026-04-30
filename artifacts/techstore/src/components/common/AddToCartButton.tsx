@@ -36,18 +36,17 @@ export const AddToCartButton: React.FC<AddToCartButtonProps> = ({
     setIsLoading(true);
     try {
       const sessionId = getSessionId();
-      await apiFetch('/cart/items', {
+      const cart: any = await apiFetch(`/cart/${sessionId}/items`, {
         method: 'POST',
         body: JSON.stringify({
-          sessionId,
           productId,
           quantity: 1,
         }),
       });
 
-      // Update cart count from server
-      const cart: any = await apiFetch(`/cart?sessionId=${sessionId}`);
-      const totalCount = cart.items.reduce((sum: number, item: any) => sum + item.quantity, 0);
+      const totalCount = cart?.itemCount ?? cart?.items?.reduce(
+        (sum: number, item: any) => sum + item.quantity, 0
+      ) ?? 0;
       setCount(totalCount);
 
       setIsSuccess(true);

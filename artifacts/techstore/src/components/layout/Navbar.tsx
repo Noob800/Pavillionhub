@@ -1,13 +1,13 @@
 import { Link, useLocation } from "wouter";
 import {
-  ShoppingCart, Menu, User, X,
+  Menu, User, X, Search,
   Wrench, Zap, ArrowLeftRight, Building2, HeadphonesIcon,
   ChevronDown, Laptop, Monitor, Headphones, Cpu, LayoutGrid,
 } from "lucide-react";
 import { PavillionMark } from "@/components/brand/PavillionMark";
 import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { useCartCount } from "@/lib/cart-store";
+import { CartButton } from "@/components/cart/CartDrawer";
 import {
   Sheet,
   SheetContent,
@@ -168,7 +168,6 @@ function ServicesDropdown() {
 /* ── Main Navbar ──────────────────────────────────────────── */
 export function Navbar() {
   const [location] = useLocation();
-  const cartCount = useCartCount();
 
   return (
     <>
@@ -227,18 +226,14 @@ export function Navbar() {
               </Button>
             </Link>
 
-            {/* Cart — prominent dark pill (matches TechMartKE) */}
-            <Link href="/cart">
-              <button className="flex items-center gap-2 bg-zinc-900 hover:bg-zinc-700 text-white transition-colors rounded-full px-4 py-2 h-9 font-semibold text-[13px]">
-                <ShoppingCart className="h-4 w-4" />
-                <span className="hidden sm:inline">Cart</span>
-                {cartCount > 0 && (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 text-[10px] font-bold text-white">
-                    {cartCount}
-                  </span>
-                )}
-              </button>
+            {/* Track order — desktop quiet link */}
+            <Link href="/track-order" className="hidden md:flex items-center gap-1.5 text-[12px] font-semibold text-zinc-600 hover:text-zinc-900 transition-colors px-2">
+              <Search className="h-3.5 w-3.5" />
+              Track order
             </Link>
+
+            {/* Cart — slide-out drawer */}
+            <CartButton />
 
             {/* Mobile menu */}
             <Sheet>
@@ -301,6 +296,13 @@ export function Navbar() {
                       );
                     })}
                   </nav>
+
+                  <Link href="/track-order">
+                    <div className="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-semibold transition-colors hover:bg-zinc-50 text-zinc-700 mb-3">
+                      <Search className="h-4 w-4 text-blue-500" />
+                      Track an Order
+                    </div>
+                  </Link>
 
                   <div className="border-t border-zinc-100 pt-4">
                     <a href="tel:+254700123456" className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-zinc-50 transition-colors">

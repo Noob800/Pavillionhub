@@ -72,6 +72,12 @@ artifacts/
 - `src/components/products/ProductCard.tsx` — Clean card: NO ratings, spec chips, warranty + trade-in badges, KES pricing
 - `src/components/products/ProductGrid.tsx` — Responsive grid (2/3/4 cols)
 
+### Cart & Checkout
+- `src/components/cart/CartDrawer.tsx` — Slide-out cart from Navbar (right side, 440px). `CartDrawerProvider` mounts in Layout. Shows live items, qty controls, KES subtotal, free-delivery progress (KES 50,000 threshold), Checkout CTA + green "Order via WhatsApp" CTA (formats cart as message to wa.me/254700123456), and a "Track an order" link.
+- `src/pages/cart.tsx` — Standalone cart page (still routed at `/cart`)
+- `src/pages/track-order.tsx` — **Phone-only public tracking** at `/track-order`. No login, no order ID required. Strict Kenyan mobile validation (07/01/2547/2541/+254 forms). Renders status timeline + items + WhatsApp escalation.
+- API: `GET /api/orders/track?phone=XXX` — normalizes input to canonical 254XXXXXXXXX, exact-matches against ordersTable.customerPhone (digit-stripped), returns sanitized order list (no shipping address/notes).
+
 ### Pages
 - `src/pages/home.tsx` — Homepage with trust bar (Kenyan), categories, featured/new arrivals/bestsellers
 - `src/pages/products.tsx` — Left nav panel (TechMarke-style): categories, services, brands, KES price range

@@ -39,7 +39,7 @@ export default function CartPage() {
 
   const { data: cart, isLoading } = useQuery<Cart>({
     queryKey: ['cart', sessionId],
-    queryFn: () => apiFetch(`/cart?sessionId=${sessionId}`),
+    queryFn: () => apiFetch(`/cart/${sessionId}`),
   });
 
   React.useEffect(() => {
@@ -51,7 +51,7 @@ export default function CartPage() {
 
   const updateQuantityMutation = useMutation({
     mutationFn: ({ itemId, quantity }: { itemId: number; quantity: number }) =>
-      apiFetch(`/cart/items/${itemId}`, {
+      apiFetch(`/cart/${sessionId}/items/${itemId}`, {
         method: 'PATCH',
         body: JSON.stringify({ quantity }),
       }),
@@ -62,7 +62,7 @@ export default function CartPage() {
 
   const removeItemMutation = useMutation({
     mutationFn: (itemId: number) =>
-      apiFetch(`/cart/items/${itemId}`, {
+      apiFetch(`/cart/${sessionId}/items/${itemId}`, {
         method: 'DELETE',
       }),
     onSuccess: () => {

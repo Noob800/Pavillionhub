@@ -50,11 +50,11 @@ export function Footer() {
           <div>
             <h3 className="mb-6 text-[11px] font-bold uppercase tracking-[0.2em] text-zinc-500">Services</h3>
             <ul className="space-y-3 text-sm">
+              <li><Link href="/track-order" className="text-zinc-400 hover:text-blue-400 transition-colors">Track Your Order</Link></li>
               <li><Link href="/services/repairs" className="text-zinc-400 hover:text-blue-400 transition-colors">Laptop Repair</Link></li>
               <li><Link href="/services/upgrades" className="text-zinc-400 hover:text-blue-400 transition-colors">SSD/RAM Upgrades</Link></li>
               <li><Link href="/services/trade-in" className="text-zinc-400 hover:text-blue-400 transition-colors">Trade-In Program</Link></li>
               <li><Link href="/services/business" className="text-zinc-400 hover:text-blue-400 transition-colors">Business Procurement</Link></li>
-              <li><Link href="/services/business" className="text-zinc-400 hover:text-blue-400 transition-colors">Service Quotation</Link></li>
             </ul>
           </div>
 

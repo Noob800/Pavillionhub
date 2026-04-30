@@ -39,6 +39,63 @@ function formatOrder(o: any) {
   };
 }
 
+/**
+ * Normalize a Kenyan phone number to canonical form `2547XXXXXXXX` or `2541XXXXXXXX`.
+ * Accepted shapes: 07XXXXXXXX, 01XXXXXXXX, 2547XXXXXXXX, 2541XXXXXXXX, +2547XXXXXXXX, +2541XXXXXXXX.
+ * Returns null when the input is not a valid Kenyan mobile.
+ */
+function normalizeKenyanMobile(raw: string): string | null {
+  const digits = raw.replace(/\D/g, "");
+  let national: string;
+  if (/^254[71]\d{8}$/.test(digits)) national = digits;
+  else if (/^0[71]\d{8}$/.test(digits)) national = "254" + digits.slice(1);
+  else if (/^[71]\d{8}$/.test(digits)) national = "254" + digits;
+  else return null;
+  return national;
+}
+
+router.get("/orders/track", async (req, res): Promise<void> => {
+  const rawPhone = String(req.query.phone || "").trim();
+  if (!rawPhone) {
+    res.status(400).json({ error: "Phone number required" });
+    return;
+  }
+
+  const canonical = normalizeKenyanMobile(rawPhone);
+  if (!canonical) {
+    res.status(400).json({ error: "Enter a valid Kenyan mobile number (e.g. 0712345678)" });
+    return;
+  }
+
+  // Match orders whose stored phone, when stripped to digits, equals the canonical form
+  // OR equals the local 10-digit form (e.g. "0712345678"). This handles either storage style.
+  const localForm = "0" + canonical.slice(3);
+  const orders = await db.select().from(ordersTable)
+    .where(sql`regexp_replace(${ordersTable.customerPhone}, '\D', '', 'g') IN (${canonical}, ${localForm})`)
+    .orderBy(desc(ordersTable.createdAt))
+    .limit(20);
+
+  res.json({
+    found: orders.length,
+    orders: orders.map((o) => {
+      const f = formatOrder(o);
+      return {
+        orderNumber: f.orderNumber,
+        customerName: f.customerName,
+        status: f.status,
+        paymentStatus: f.paymentStatus,
+        paymentMethod: f.paymentMethod,
+        total: f.total,
+        items: Array.isArray(f.items) ? f.items.map((it: any) => ({
+          name: it.productName || it.name, quantity: it.quantity, price: it.price,
+        })) : [],
+        createdAt: f.createdAt,
+        updatedAt: f.updatedAt,
+      };
+    }),
+  });
+});
+
 router.get("/orders", async (req, res): Promise<void> => {
   const params = ListOrdersQueryParams.safeParse(req.query);
   const page = params.success ? (params.data.page ?? 1) : 1;

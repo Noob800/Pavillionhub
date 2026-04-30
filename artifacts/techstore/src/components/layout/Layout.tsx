@@ -4,6 +4,7 @@ import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { MrP } from "@/components/ai/MrP";
 import { ORGANIZATION_SCHEMA } from "@/components/seo/SEOHead";
+import { CartDrawerProvider } from "@/components/cart/CartDrawer";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -29,19 +30,21 @@ export function Layout({ children }: LayoutProps) {
   const isAdmin = location.startsWith("/admin");
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <Helmet>
-        <script type="application/ld+json">
-          {JSON.stringify(ORGANIZATION_SCHEMA)}
-        </script>
-        <script type="application/ld+json">
-          {JSON.stringify(WEBSITE_SCHEMA)}
-        </script>
-      </Helmet>
-      <Navbar />
-      <main className="flex-1">{children}</main>
-      {!isAdmin && <Footer />}
-      <MrP />
-    </div>
+    <CartDrawerProvider>
+      <div className="relative flex min-h-screen flex-col">
+        <Helmet>
+          <script type="application/ld+json">
+            {JSON.stringify(ORGANIZATION_SCHEMA)}
+          </script>
+          <script type="application/ld+json">
+            {JSON.stringify(WEBSITE_SCHEMA)}
+          </script>
+        </Helmet>
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        {!isAdmin && <Footer />}
+        <MrP />
+      </div>
+    </CartDrawerProvider>
   );
 }
