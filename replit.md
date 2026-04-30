@@ -132,6 +132,16 @@ GET  /api/pos/products          — POS product list
 ### Admin
 - Routes unprotected at /admin/*
 - POS at /admin/pos
+- `AdminLayout.tsx` — dark sidebar (zinc-950, 210px fixed), grouped nav (COMMAND / OPERATIONS / COMMERCE / FINANCE / SUPPLY / CATALOGUE), no collapse button
+- All admin pages follow: `p-6 space-y-5 max-w-screen-xl` wrapper, `text-lg font-semibold` page title, `text-sm text-zinc-400` subtitle
+- Status indicators: status dots (`h-1.5 w-1.5 rounded-full bg-{color}`) + text — NOT pill badges
+- Table headers: `text-xs font-medium text-zinc-500 uppercase tracking-wide`
+- KPI cards: plain white card, xs uppercase label, `text-2xl font-semibold` number, no colored icon boxes
+- Filter chips: `rounded-md` pills, active = `bg-zinc-900 text-white`, inactive = `bg-white border-zinc-200`
+- Primary CTA buttons: always `bg-blue-600 hover:bg-blue-700 text-white size="sm"`
+- Dialog titles: `text-base font-semibold` — no icons, no font-extrabold
+- ERP modules: repairs, trade-in, leads, mpesa, warranties, procurement (full CRUD)
+- ERP DB tables: repairs, trade_ins, mpesa_transactions, whatsapp_leads, suppliers, purchase_orders, warranties
 
 ## Known Notes
 - `lib/api-zod/src/index.ts` MUST remain as `export * from "./generated/api"` ONLY (orval duplicate exports)

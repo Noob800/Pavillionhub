@@ -48,29 +48,27 @@ export default function WarrantiesPage() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <ShieldCheck className="h-6 w-6 text-blue-600" /> Warranties
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Track product and repair warranties</p>
+            <h1 className="text-lg font-semibold text-zinc-900">Warranties</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">Track product and repair warranties</p>
           </div>
-          <Button onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
-            <Plus className="h-4 w-4 mr-2" /> Register Warranty
+          <Button size="sm" onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Plus className="h-4 w-4 mr-1.5" /> Register
           </Button>
         </div>
 
         {/* Stats */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-white rounded-xl border border-zinc-200 p-4 flex items-center gap-3">
-            <CheckCircle2 className="h-8 w-8 text-emerald-500 flex-shrink-0" />
-            <div><p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Active</p><p className="text-2xl font-extrabold text-zinc-900">{active}</p></div>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Active</p>
+            <p className="text-2xl font-semibold text-zinc-900">{active}</p>
           </div>
-          <div className="bg-white rounded-xl border border-yellow-200 p-4 flex items-center gap-3">
-            <AlertTriangle className="h-8 w-8 text-yellow-500 flex-shrink-0" />
-            <div><p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Expiring ≤30d</p><p className="text-2xl font-extrabold text-zinc-900">{expiringSoon}</p></div>
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Expiring soon</p>
+            <p className="text-2xl font-semibold text-zinc-900">{expiringSoon}</p>
           </div>
-          <div className="bg-white rounded-xl border border-red-200 p-4 flex items-center gap-3">
-            <AlertTriangle className="h-8 w-8 text-red-400 flex-shrink-0" />
-            <div><p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400">Expired</p><p className="text-2xl font-extrabold text-zinc-900">{expired}</p></div>
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Expired</p>
+            <p className="text-2xl font-semibold text-zinc-900">{expired}</p>
           </div>
         </div>
 
@@ -141,7 +139,7 @@ export default function WarrantiesPage() {
       {/* Add Warranty */}
       <Dialog open={showAdd} onOpenChange={setShowAdd}>
         <DialogContent className="max-w-lg">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-blue-600" /> Register Warranty</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Register Warranty</DialogTitle></DialogHeader>
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-1"><Label>Customer Name *</Label><Input value={form.customerName} onChange={e => setForm(f => ({ ...f, customerName: e.target.value }))} /></div>
             <div className="space-y-1"><Label>Phone *</Label><Input value={form.customerPhone} onChange={e => setForm(f => ({ ...f, customerPhone: e.target.value }))} placeholder="07XX XXX XXX" /></div>

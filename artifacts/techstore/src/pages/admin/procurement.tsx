@@ -70,30 +70,28 @@ export default function ProcurementPage() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <Truck className="h-6 w-6 text-blue-600" /> Procurement
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Manage suppliers and purchase orders</p>
+            <h1 className="text-lg font-semibold text-zinc-900">Procurement</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">Manage suppliers and purchase orders</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={() => setShowAddSupplier(true)}><Building2 className="h-4 w-4 mr-2" /> Add Supplier</Button>
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setShowAddPO(true)}><Plus className="h-4 w-4 mr-2" /> New PO</Button>
+            <Button size="sm" variant="outline" onClick={() => setShowAddSupplier(true)}><Building2 className="h-4 w-4 mr-1.5" /> Add Supplier</Button>
+            <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" onClick={() => setShowAddPO(true)}><Plus className="h-4 w-4 mr-1.5" /> New PO</Button>
           </div>
         </div>
 
         {/* Quick stats */}
-        <div className="grid grid-cols-3 gap-4">
-          <div className="bg-white rounded-xl border border-zinc-200 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Suppliers</p>
-            <p className="text-2xl font-extrabold text-zinc-900">{suppliers.length}</p>
+        <div className="grid grid-cols-3 gap-3">
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Suppliers</p>
+            <p className="text-2xl font-semibold text-zinc-900">{suppliers.length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-zinc-200 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Open POs</p>
-            <p className="text-2xl font-extrabold text-zinc-900">{purchaseOrders.filter(po => !["received", "cancelled"].includes(po.status)).length}</p>
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Open POs</p>
+            <p className="text-2xl font-semibold text-zinc-900">{purchaseOrders.filter(po => !["received", "cancelled"].includes(po.status)).length}</p>
           </div>
-          <div className="bg-white rounded-xl border border-zinc-200 p-4">
-            <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Total Ordered</p>
-            <p className="text-2xl font-extrabold text-zinc-900">{formatKES(purchaseOrders.reduce((s, po) => s + po.total, 0))}</p>
+          <div className="bg-white rounded-lg border border-zinc-200 p-4">
+            <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">Total Ordered</p>
+            <p className="text-2xl font-semibold text-zinc-900">{formatKES(purchaseOrders.reduce((s, po) => s + po.total, 0))}</p>
           </div>
         </div>
 
@@ -170,7 +168,7 @@ export default function ProcurementPage() {
       {/* Add Supplier */}
       <Dialog open={showAddSupplier} onOpenChange={setShowAddSupplier}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><Building2 className="h-5 w-5 text-blue-600" /> Add Supplier</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Add Supplier</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1"><Label>Supplier Name *</Label><Input value={supplierForm.name} onChange={e => setSupplierForm(f => ({ ...f, name: e.target.value }))} placeholder="Safaricom PLC, TechHub Ltd…" /></div>
             <div className="grid grid-cols-2 gap-3">
@@ -195,7 +193,7 @@ export default function ProcurementPage() {
       {/* Add PO */}
       <Dialog open={showAddPO} onOpenChange={setShowAddPO}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><Package className="h-5 w-5 text-blue-600" /> New Purchase Order</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">New Purchase Order</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1">
               <Label>Supplier *</Label>
@@ -228,7 +226,7 @@ export default function ProcurementPage() {
       {/* Edit PO Status */}
       <Dialog open={!!editPO} onOpenChange={() => setEditPO(null)}>
         <DialogContent className="max-w-sm">
-          <DialogHeader><DialogTitle className="font-extrabold">Update PO — {editPO?.poNumber}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Update PO — {editPO?.poNumber}</DialogTitle></DialogHeader>
           {editPO && (
             <div className="space-y-3">
               <div className="space-y-1"><Label>Status</Label>

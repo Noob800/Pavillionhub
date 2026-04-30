@@ -75,13 +75,11 @@ export default function TradeInPage() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <ArrowLeftRight className="h-6 w-6 text-blue-600" /> Trade-In Programme
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">{items.length} devices · Device assessment and valuation</p>
+            <h1 className="text-lg font-semibold text-zinc-900">Trade-In</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">{items.length} devices · Assessment and valuation</p>
           </div>
-          <Button onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
-            <Plus className="h-4 w-4 mr-2" /> New Trade-In
+          <Button size="sm" onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Plus className="h-4 w-4 mr-1.5" /> New Trade-In
           </Button>
         </div>
 
@@ -154,7 +152,7 @@ export default function TradeInPage() {
       {/* Add Dialog */}
       <Dialog open={showAdd} onOpenChange={setShowAdd}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><ArrowLeftRight className="h-5 w-5 text-blue-600" /> New Trade-In Intake</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">New Trade-In Intake</DialogTitle></DialogHeader>
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2"><p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 border-b pb-2">Customer</p></div>
             <div className="space-y-1"><Label>Name *</Label><Input value={form.customerName} onChange={e => setForm(f => ({ ...f, customerName: e.target.value }))} /></div>
@@ -196,7 +194,7 @@ export default function TradeInPage() {
       {/* Edit Dialog */}
       <Dialog open={!!editItem} onOpenChange={() => setEditItem(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold">Update Trade-In — {editItem?.tradeInNumber}</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Update Trade-In — {editItem?.tradeInNumber}</DialogTitle></DialogHeader>
           {editItem && (
             <div className="space-y-3">
               <div className="bg-zinc-50 rounded-lg p-3 text-[13px]">

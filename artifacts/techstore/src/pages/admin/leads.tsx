@@ -91,13 +91,11 @@ export default function LeadsPage() {
       <div className="p-6 space-y-6">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <MessageCircle className="h-6 w-6 text-green-500" /> WhatsApp Leads
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Track and convert WhatsApp enquiries into sales</p>
+            <h1 className="text-lg font-semibold text-zinc-900">WhatsApp Leads</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">Track and convert WhatsApp enquiries into sales</p>
           </div>
-          <Button onClick={() => setShowAdd(true)} className="bg-green-600 hover:bg-green-700 text-white">
-            <Plus className="h-4 w-4 mr-2" /> New Lead
+          <Button size="sm" onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Plus className="h-4 w-4 mr-1.5" /> New Lead
           </Button>
         </div>
 
@@ -105,9 +103,9 @@ export default function LeadsPage() {
         <div className="flex gap-3 overflow-x-auto pb-1">
           {STAGES.map(stage => (
             <button key={stage.key} onClick={() => setActiveStage(activeStage === stage.key ? "" : stage.key)}
-              className={cn("flex-shrink-0 px-4 py-3 rounded-xl border text-left transition-all", activeStage === stage.key ? "border-zinc-900 bg-zinc-900 text-white" : "bg-white border-zinc-200 hover:border-zinc-400")}>
-              <p className={cn("text-[10px] font-bold uppercase tracking-widest mb-1", activeStage === stage.key ? "text-zinc-300" : "text-zinc-400")}>{stage.label}</p>
-              <p className="text-2xl font-extrabold">{pipeline[stage.key] ?? 0}</p>
+              className={cn("flex-shrink-0 px-4 py-3 rounded-lg border text-left transition-all", activeStage === stage.key ? "border-zinc-900 bg-zinc-900 text-white" : "bg-white border-zinc-200 hover:border-zinc-300")}>
+              <p className={cn("text-[10px] font-medium uppercase tracking-widest mb-1", activeStage === stage.key ? "text-zinc-300" : "text-zinc-400")}>{stage.label}</p>
+              <p className="text-xl font-bold">{pipeline[stage.key] ?? 0}</p>
             </button>
           ))}
         </div>
@@ -134,7 +132,7 @@ export default function LeadsPage() {
       {/* Add Lead Dialog */}
       <Dialog open={showAdd} onOpenChange={setShowAdd}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><MessageCircle className="h-5 w-5 text-green-500" /> New Lead</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">New Lead</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1"><Label>Name *</Label><Input value={form.customerName} onChange={e => setForm(f => ({ ...f, customerName: e.target.value }))} placeholder="Jane Kamau" /></div>
@@ -161,7 +159,7 @@ export default function LeadsPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!form.customerName || !form.phone || !form.interest || addMutation.isPending}
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white" disabled={!form.customerName || !form.phone || !form.interest || addMutation.isPending}
               onClick={() => addMutation.mutate({ ...form, budget: form.budget ? parseFloat(form.budget) : null })}>
               {addMutation.isPending ? "Adding…" : "Add Lead"}
             </Button>

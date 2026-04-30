@@ -14,21 +14,21 @@ import { Wrench, Plus, Search, Clock, CheckCircle2, AlertCircle, Package, Phone,
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
-const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  intake:       { label: "Intake",       color: "bg-zinc-100 text-zinc-700",    icon: Package },
-  diagnosing:   { label: "Diagnosing",   color: "bg-yellow-50 text-yellow-700", icon: Search },
-  awaiting_parts:{ label: "Awaiting Parts", color: "bg-orange-50 text-orange-700", icon: Clock },
-  in_repair:    { label: "In Repair",    color: "bg-blue-50 text-blue-700",     icon: Wrench },
-  ready:        { label: "Ready",        color: "bg-emerald-50 text-emerald-700",icon: CheckCircle2 },
-  completed:    { label: "Completed",    color: "bg-green-50 text-green-700",   icon: CheckCircle2 },
-  cancelled:    { label: "Cancelled",    color: "bg-red-50 text-red-700",       icon: AlertCircle },
+const STATUS_CONFIG: Record<string, { label: string; dot: string }> = {
+  intake:        { label: "Intake",         dot: "bg-zinc-400" },
+  diagnosing:    { label: "Diagnosing",     dot: "bg-yellow-400" },
+  awaiting_parts:{ label: "Awaiting Parts", dot: "bg-amber-400" },
+  in_repair:     { label: "In Repair",      dot: "bg-blue-500" },
+  ready:         { label: "Ready",          dot: "bg-emerald-500" },
+  completed:     { label: "Completed",      dot: "bg-emerald-500" },
+  cancelled:     { label: "Cancelled",      dot: "bg-red-400" },
 };
 
 function StatusBadge({ status }: { status: string }) {
-  const cfg = STATUS_CONFIG[status] ?? { label: status, color: "bg-zinc-100 text-zinc-600", icon: Package };
+  const cfg = STATUS_CONFIG[status] ?? { label: status, dot: "bg-zinc-400" };
   return (
-    <span className={cn("inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold", cfg.color)}>
-      <cfg.icon className="h-3 w-3" />
+    <span className="flex items-center gap-1.5 text-xs font-medium text-zinc-700">
+      <span className={cn("h-1.5 w-1.5 rounded-full flex-shrink-0", cfg.dot)} />
       {cfg.label}
     </span>
   );
@@ -100,24 +100,22 @@ export default function RepairsPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <Wrench className="h-6 w-6 text-blue-600" /> Repair Jobs
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">{repairs.length} jobs total · Walk-in & WhatsApp repairs</p>
+            <h1 className="text-lg font-semibold text-zinc-900">Repair Jobs</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">{repairs.length} jobs · Walk-in &amp; WhatsApp</p>
           </div>
-          <Button onClick={() => setShowIntake(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
-            <Plus className="h-4 w-4 mr-2" /> New Repair Intake
+          <Button size="sm" onClick={() => setShowIntake(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+            <Plus className="h-4 w-4 mr-1.5" /> New Repair
           </Button>
         </div>
 
         {/* Status summary pills */}
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setStatusFilter("")} className={cn("px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors border", !statusFilter ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400")}>
+          <button onClick={() => setStatusFilter("")} className={cn("px-3 py-1.5 rounded-md text-xs font-medium transition-colors border", !statusFilter ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300")}>
             All ({repairs.length})
           </button>
           {Object.entries(STATUS_CONFIG).map(([key, cfg]) => (
             <button key={key} onClick={() => setStatusFilter(key === statusFilter ? "" : key)}
-              className={cn("px-3 py-1.5 rounded-full text-[12px] font-semibold transition-colors border", statusFilter === key ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-700 border-zinc-200 hover:border-zinc-400")}>
+              className={cn("px-3 py-1.5 rounded-md text-xs font-medium transition-colors border", statusFilter === key ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300")}>
               {cfg.label} ({statusCounts[key] ?? 0})
             </button>
           ))}
@@ -136,14 +134,14 @@ export default function RepairsPage() {
           <Table>
             <TableHeader>
               <TableRow className="bg-zinc-50">
-                <TableHead className="font-bold text-zinc-700">Ref #</TableHead>
-                <TableHead className="font-bold text-zinc-700">Customer</TableHead>
-                <TableHead className="font-bold text-zinc-700">Device</TableHead>
-                <TableHead className="font-bold text-zinc-700">Issue</TableHead>
-                <TableHead className="font-bold text-zinc-700">Status</TableHead>
-                <TableHead className="font-bold text-zinc-700">Est. Cost</TableHead>
-                <TableHead className="font-bold text-zinc-700">Age</TableHead>
-                <TableHead className="font-bold text-zinc-700">Actions</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide py-3">Ref</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Customer</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Device</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Issue</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Status</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Est. Cost</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Age</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -186,9 +184,7 @@ export default function RepairsPage() {
       <Dialog open={showIntake} onOpenChange={setShowIntake}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle className="text-xl font-extrabold flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-blue-600" /> New Repair Intake
-            </DialogTitle>
+            <DialogTitle className="text-base font-semibold">New Repair Intake</DialogTitle>
           </DialogHeader>
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2 border-b border-zinc-100 pb-3 mb-1">
@@ -277,7 +273,7 @@ export default function RepairsPage() {
       <Dialog open={!!editRepair} onOpenChange={() => setEditRepair(null)}>
         <DialogContent className="max-w-lg">
           <DialogHeader>
-            <DialogTitle className="font-extrabold">Update Repair — {editRepair?.repairNumber}</DialogTitle>
+            <DialogTitle className="text-base font-semibold">Update Repair — {editRepair?.repairNumber}</DialogTitle>
           </DialogHeader>
           {editRepair && (
             <div className="space-y-4">

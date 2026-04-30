@@ -56,15 +56,13 @@ export default function MpesaPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-2xl font-extrabold text-zinc-900 flex items-center gap-2">
-              <Smartphone className="h-6 w-6 text-green-600" /> M-Pesa Transactions
-            </h1>
-            <p className="text-sm text-zinc-500 mt-0.5">Record and reconcile M-Pesa payments</p>
+            <h1 className="text-lg font-semibold text-zinc-900">M-Pesa Transactions</h1>
+            <p className="text-sm text-zinc-400 mt-0.5">Record and reconcile M-Pesa payments</p>
           </div>
           <div className="flex gap-2">
             <Button variant="outline" size="sm" onClick={() => refetch()}><RefreshCw className="h-4 w-4" /></Button>
-            <Button onClick={() => setShowAdd(true)} className="bg-green-600 hover:bg-green-700 text-white">
-              <Plus className="h-4 w-4 mr-2" /> Record M-Pesa
+            <Button size="sm" onClick={() => setShowAdd(true)} className="bg-blue-600 hover:bg-blue-700 text-white">
+              <Plus className="h-4 w-4 mr-1.5" /> Record
             </Button>
           </div>
         </div>
@@ -72,17 +70,14 @@ export default function MpesaPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: "Total Received", value: formatKES(summary.total), icon: TrendingUp, color: "text-green-600" },
-            { label: "Transactions", value: summary.count, icon: Smartphone, color: "text-blue-600" },
-            { label: "Matched", value: summary.matched, icon: CheckCircle2, color: "text-emerald-600" },
-            { label: "Unmatched", value: summary.unmatched, icon: Clock, color: "text-orange-600" },
+            { label: "Total Received", value: formatKES(summary.total) },
+            { label: "Transactions",   value: summary.count },
+            { label: "Matched",        value: summary.matched },
+            { label: "Unmatched",      value: summary.unmatched },
           ].map(s => (
-            <div key={s.label} className="bg-white rounded-xl border border-zinc-200 p-4">
-              <div className="flex items-center justify-between mb-2">
-                <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-400">{s.label}</p>
-                <s.icon className={cn("h-4 w-4", s.color)} />
-              </div>
-              <p className="text-xl font-extrabold text-zinc-900">{s.value}</p>
+            <div key={s.label} className="bg-white rounded-lg border border-zinc-200 p-4">
+              <p className="text-xs font-medium text-zinc-400 uppercase tracking-wide mb-1">{s.label}</p>
+              <p className="text-2xl font-semibold text-zinc-900">{s.value}</p>
             </div>
           ))}
         </div>
@@ -91,8 +86,8 @@ export default function MpesaPage() {
         <div className="flex gap-3 flex-wrap">
           {["", "unmatched", "matched"].map(s => (
             <button key={s} onClick={() => setStatusFilter(s)}
-              className={cn("px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-colors",
-                statusFilter === s ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-400")}>
+              className={cn("px-3 py-1.5 rounded-md text-xs font-medium border transition-colors",
+                statusFilter === s ? "bg-zinc-900 text-white border-zinc-900" : "bg-white text-zinc-600 border-zinc-200 hover:border-zinc-300")}>
               {s === "" ? "All" : s.charAt(0).toUpperCase() + s.slice(1)}
             </button>
           ))}
@@ -107,14 +102,14 @@ export default function MpesaPage() {
           <Table>
             <TableHeader>
               <TableRow className="bg-zinc-50">
-                <TableHead className="font-bold text-zinc-700">M-Pesa Ref</TableHead>
-                <TableHead className="font-bold text-zinc-700">Date</TableHead>
-                <TableHead className="font-bold text-zinc-700">Amount</TableHead>
-                <TableHead className="font-bold text-zinc-700">Phone</TableHead>
-                <TableHead className="font-bold text-zinc-700">Name</TableHead>
-                <TableHead className="font-bold text-zinc-700">Type</TableHead>
-                <TableHead className="font-bold text-zinc-700">Status</TableHead>
-                <TableHead className="font-bold text-zinc-700">Action</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide py-3">M-Pesa Ref</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Date</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Amount</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Phone</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Name</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Type</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide">Status</TableHead>
+                <TableHead className="text-xs font-medium text-zinc-500 uppercase tracking-wide"></TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -124,17 +119,18 @@ export default function MpesaPage() {
                 <TableRow><TableCell colSpan={8} className="text-center py-12 text-zinc-400 text-sm">No M-Pesa transactions yet</TableCell></TableRow>
               ) : transactions.map(t => (
                 <TableRow key={t.id} className="hover:bg-zinc-50">
-                  <TableCell><span className="font-mono text-[12px] font-bold text-green-700">{t.mpesaRef}</span></TableCell>
+                  <TableCell><span className="font-mono text-xs font-semibold text-zinc-700">{t.mpesaRef}</span></TableCell>
                   <TableCell className="text-[12px] text-zinc-600">{new Date(t.transactionDate).toLocaleString("en-KE", { dateStyle: "short", timeStyle: "short" })}</TableCell>
-                  <TableCell className="font-extrabold text-zinc-900">{formatKES(t.amount)}</TableCell>
+                  <TableCell className="font-semibold text-zinc-900">{formatKES(t.amount)}</TableCell>
                   <TableCell className="text-[13px] text-zinc-700">{t.phoneNumber}</TableCell>
                   <TableCell className="text-[13px] text-zinc-700">{t.accountName ?? "—"}</TableCell>
                   <TableCell>
                     <span className="px-2 py-0.5 bg-zinc-100 text-zinc-600 rounded-full text-[11px] font-semibold">{t.transactionType}</span>
                   </TableCell>
                   <TableCell>
-                    <span className={cn("px-2 py-0.5 rounded-full text-[11px] font-semibold", t.status === "matched" ? "bg-emerald-50 text-emerald-700" : "bg-orange-50 text-orange-700")}>
-                      {t.status === "matched" ? "✓ Matched" : "⚠ Unmatched"}
+                    <span className={cn("flex items-center gap-1.5 text-xs font-medium", t.status === "matched" ? "text-emerald-700" : "text-amber-700")}>
+                      <span className={cn("h-1.5 w-1.5 rounded-full", t.status === "matched" ? "bg-emerald-500" : "bg-amber-400")} />
+                      {t.status === "matched" ? "Matched" : "Unmatched"}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -154,7 +150,7 @@ export default function MpesaPage() {
       {/* Add M-Pesa Dialog */}
       <Dialog open={showAdd} onOpenChange={setShowAdd}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold flex items-center gap-2"><Smartphone className="h-5 w-5 text-green-600" /> Record M-Pesa Payment</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Record M-Pesa Payment</DialogTitle></DialogHeader>
           <div className="space-y-3">
             <div className="space-y-1"><Label>M-Pesa Reference *</Label><Input value={form.mpesaRef} onChange={e => setForm(f => ({ ...f, mpesaRef: e.target.value }))} placeholder="QHE7XXXXXXX" /></div>
             <div className="grid grid-cols-2 gap-3">
@@ -176,7 +172,7 @@ export default function MpesaPage() {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setShowAdd(false)}>Cancel</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={!form.mpesaRef || !form.amount || !form.phoneNumber || !form.transactionDate || addMutation.isPending}
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white" disabled={!form.mpesaRef || !form.amount || !form.phoneNumber || !form.transactionDate || addMutation.isPending}
               onClick={() => addMutation.mutate({ ...form, amount: parseFloat(form.amount), transactionDate: new Date(form.transactionDate).toISOString() })}>
               {addMutation.isPending ? "Recording…" : "Record Transaction"}
             </Button>
@@ -187,7 +183,7 @@ export default function MpesaPage() {
       {/* Reconcile Dialog */}
       <Dialog open={!!reconcileTarget} onOpenChange={() => setReconcileTarget(null)}>
         <DialogContent className="max-w-md">
-          <DialogHeader><DialogTitle className="font-extrabold">Match Transaction</DialogTitle></DialogHeader>
+          <DialogHeader><DialogTitle className="text-base font-semibold">Match Transaction</DialogTitle></DialogHeader>
           {reconcileTarget && (
             <div className="space-y-4">
               <div className="bg-green-50 border border-green-200 rounded-lg p-3">
@@ -204,7 +200,7 @@ export default function MpesaPage() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setReconcileTarget(null)}>Cancel</Button>
-            <Button className="bg-green-600 hover:bg-green-700 text-white" disabled={reconcileMutation.isPending}
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white" disabled={reconcileMutation.isPending}
               onClick={() => reconcileMutation.mutate({ id: reconcileTarget.id, linkedOrderId: reconcileForm.linkedOrderId ? parseInt(reconcileForm.linkedOrderId) : null, linkedRepairId: reconcileForm.linkedRepairId ? parseInt(reconcileForm.linkedRepairId) : null, reconciledBy: reconcileForm.reconciledBy })}>
               {reconcileMutation.isPending ? "Matching…" : "Confirm Match"}
             </Button>
