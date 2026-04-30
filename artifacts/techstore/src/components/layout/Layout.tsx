@@ -1,3 +1,4 @@
+import { useLocation } from "wouter";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 import { MrP } from "@/components/ai/MrP";
@@ -7,11 +8,14 @@ interface LayoutProps {
 }
 
 export function Layout({ children }: LayoutProps) {
+  const [location] = useLocation();
+  const isAdmin = location.startsWith("/admin");
+
   return (
     <div className="relative flex min-h-screen flex-col">
       <Navbar />
       <main className="flex-1">{children}</main>
-      <Footer />
+      {!isAdmin && <Footer />}
       <MrP />
     </div>
   );
