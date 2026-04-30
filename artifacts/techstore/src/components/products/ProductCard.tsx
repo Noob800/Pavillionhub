@@ -77,9 +77,9 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className }) 
 
   return (
     <div className={cn(
-      "group bg-white rounded-2xl border border-zinc-150 overflow-hidden flex flex-col h-full",
+      "group bg-white rounded-2xl border border-blue-100 overflow-hidden flex flex-col h-full",
       "shadow-[0_1px_4px_rgba(0,0,0,0.06)] hover:shadow-[0_8px_30px_rgba(0,0,0,0.10)]",
-      "hover:border-zinc-300 transition-all duration-300",
+      "hover:border-blue-400 transition-all duration-300",
       className
     )}>
 

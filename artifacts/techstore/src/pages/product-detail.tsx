@@ -186,20 +186,6 @@ export default function ProductDetailPage() {
 
               <Separator className="mb-8" />
 
-              {/* Trade-in CTA panel */}
-              <div className="mb-8 bg-blue-50 border border-blue-200 rounded-lg p-4 text-sm flex items-start gap-3">
-                <div className="w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
-                  <ArrowLeftRight className="h-4 w-4 text-blue-600" />
-                </div>
-                <div>
-                  <div className="font-bold text-blue-900 mb-1">Have a device to trade in?</div>
-                  <p className="text-blue-700 mb-2">Get up to KES 30,000 off this purchase.</p>
-                  <Link href="/services/trade-in" className="text-blue-600 font-bold hover:underline inline-flex items-center gap-1">
-                    Check Trade-In Value <ChevronRight className="h-3 w-3" />
-                  </Link>
-                </div>
-              </div>
-
               {/* Key Specs */}
               {keySpecs.length > 0 && (
                 <div className="mb-8">

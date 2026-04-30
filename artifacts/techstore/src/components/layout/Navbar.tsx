@@ -198,18 +198,18 @@ export function Navbar() {
               </span>
             </Link>
 
-            {/* Trade-In — solid black pill CTA (matches TechMartKE's "Trade-In" black pill) */}
             <Link href="/services/trade-in">
-              <span className="ml-1 px-4 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer block bg-zinc-900 text-white hover:bg-zinc-700">
+              <span className={cn(
+                "px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer block",
+                location === "/services/trade-in" ? "text-zinc-900" : "text-zinc-700 hover:text-zinc-900"
+              )}>
                 Trade-In
               </span>
             </Link>
 
+            {/* Repairs — solid black pill CTA */}
             <Link href="/services/repairs">
-              <span className={cn(
-                "px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors cursor-pointer block",
-                location === "/services/repairs" ? "text-zinc-900" : "text-zinc-700 hover:text-zinc-900"
-              )}>
+              <span className="ml-1 px-4 py-1.5 rounded-full text-[13px] font-bold transition-colors cursor-pointer block bg-zinc-900 text-white hover:bg-zinc-700">
                 Repairs
               </span>
             </Link>
