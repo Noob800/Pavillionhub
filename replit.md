@@ -43,12 +43,25 @@ artifacts/
   api-server/       — Express 5 REST API
 ```
 
+## SEO Architecture
+
+- **Meta management**: `react-helmet-async` (HelmetProvider wraps App; SEOHead on all public pages)
+- **Structured data**: JSON-LD via inline `<script type="application/ld+json">` — Organization+LocalBusiness, WebSite+SearchAction (site-wide in Layout), Product+Offer+AggregateRating (per product), BreadcrumbList, FAQPage
+- **robots.txt**: `artifacts/techstore/public/robots.txt` — blocks /admin, /cart, /checkout; allows all SEO URLs
+- **Sitemap**: `/api/sitemap.xml` served by Express — 27 static URLs + all product slug URLs from DB
+- **Authority pages**: `/laptops`, `/desktops`, `/accessories`, `/repairs-nairobi`, `/it-upgrades`, `/business-it`
+- **Collection pages**: `/collections/:slug` (gaming-laptops, student-laptops, business-laptops, budget-laptops, new-arrivals, bestsellers)
+- **Programmatic pages**: `/best/:slug` (best-laptops-for-students-kenya, gaming-laptops-kenya, laptops-under-50000, etc.)
+- **Comparison engine**: `/compare/:slug1-vs-:slug2` — URL-based SEO comparison with structured data
+- **Admin SEO panel**: `/admin/seo` — shows all indexed pages, product meta editor, View Sitemap button
+- **SEO components**: `artifacts/techstore/src/components/seo/` — SEOHead, BreadcrumbNav, FAQSection, InternalLinks, SEOPageLayout
+
 ## Key Frontend Files
 
 ### Layout
 - `src/components/layout/Navbar.tsx` — 3-layer navbar: announcement bar + main (logo + AI search + icons) + dark category bar
 - `src/components/layout/Footer.tsx` — Dark footer with Kenyan contact info
-- `src/components/layout/Layout.tsx` — Wrapper
+- `src/components/layout/Layout.tsx` — Wrapper; injects Organization + WebSite JSON-LD schemas site-wide
 - `src/components/ai/AISearchBar.tsx` — Intent-aware AI search (primary UX layer)
 
 ### Currency

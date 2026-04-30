@@ -55,6 +55,7 @@ const NAV_GROUPS = [
     items: [
       { href: "/admin/products",   icon: Package, label: "Products" },
       { href: "/admin/promotions", icon: Tag,     label: "Promotions" },
+      { href: "/admin/seo",        icon: Globe,   label: "SEO Manager" },
     ],
   },
 ];

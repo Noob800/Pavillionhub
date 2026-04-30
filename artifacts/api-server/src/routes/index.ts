@@ -19,6 +19,7 @@ import mpesaRouter from "./mpesa";
 import leadsRouter from "./leads";
 import suppliersRouter from "./suppliers";
 import warrantiesRouter from "./warranties";
+import sitemapRouter from "./sitemap";
 
 const router: IRouter = Router();
 
@@ -42,5 +43,6 @@ router.use(mpesaRouter);
 router.use(leadsRouter);
 router.use(suppliersRouter);
 router.use(warrantiesRouter);
+router.use(sitemapRouter);
 
 export default router;

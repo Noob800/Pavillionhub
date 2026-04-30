@@ -1,0 +1,27 @@
+User-agent: *
+Allow: /
+
+# SEO pages — all allowed
+Allow: /laptops
+Allow: /desktops
+Allow: /accessories
+Allow: /repairs-nairobi
+Allow: /it-upgrades
+Allow: /business-it
+Allow: /collections/
+Allow: /best/
+Allow: /compare/
+
+# Admin — do not index
+Disallow: /admin/
+Disallow: /admin
+
+# Cart, checkout — do not index
+Disallow: /cart
+Disallow: /checkout
+Disallow: /order-confirmation/
+
+# API — not for crawlers
+Disallow: /api/
+
+Sitemap: https://pavillionhub.co.ke/sitemap.xml

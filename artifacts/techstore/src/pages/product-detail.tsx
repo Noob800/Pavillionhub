@@ -17,6 +17,7 @@ import { toast } from '@/hooks/use-toast';
 import { Loader2, MessageSquare, Package, ShieldCheck, Truck, ChevronRight, Share2, Minus, Plus, ArrowLeftRight, Zap } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { formatKES, usdToKes } from '@/lib/currency';
+import { SEOHead } from '@/components/seo/SEOHead';
 
 interface Review {
   id: number;
@@ -124,8 +125,43 @@ export default function ProductDetailPage() {
 
   const keySpecs = Object.entries(specs).slice(0, 4);
 
+  const productSlug = (product as any).slug || product.id;
+  const priceKES = product.salePrice
+    ? usdToKes(product.salePrice)
+    : usdToKes(product.price);
+  const avgRating = reviews?.length
+    ? reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length
+    : undefined;
+
+  const breadcrumbs = [
+    { name: "Home", url: "/" },
+    { name: "Products", url: "/products" },
+    ...(product.categoryName ? [{ name: product.categoryName, url: `/products?category=${product.categoryName.toLowerCase()}` }] : []),
+    { name: product.name, url: `/products/${productSlug}` },
+  ];
+
   return (
     <div className="bg-white min-h-screen">
+      <SEOHead
+        title={(product as any).seoTitle || `${product.name} — Buy in Kenya | Pavillion Hub`}
+        description={(product as any).seoDescription || `Buy ${product.name} in Nairobi, Kenya. ${product.description?.slice(0, 120) || ''} Fast delivery, warranty, and M-Pesa accepted.`}
+        canonical={`/products/${productSlug}`}
+        ogType="product"
+        ogImage={product.imageUrl || undefined}
+        breadcrumbs={breadcrumbs}
+        productSchema={{
+          name: product.name,
+          description: product.description || product.name,
+          image: product.imageUrl || "",
+          priceKES,
+          sku: String((product as any).sku || product.id),
+          brand: (product as any).brand || "Various",
+          inStock: product.inStock !== false,
+          rating: avgRating,
+          reviewCount: reviews?.length,
+          url: `/products/${productSlug}`,
+        }}
+      />
       <div className="container mx-auto px-4 py-6">
         {/* Breadcrumb */}
         <nav className="flex items-center gap-2 text-xs text-zinc-500 mb-8">
